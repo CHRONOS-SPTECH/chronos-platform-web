@@ -1,4 +1,3 @@
-import { useLocation, useNavigate } from "react-router-dom";
 import Home from "lucide-react/icons/house";
 import Users from "lucide-react/icons/users";
 import Trophy from "lucide-react/icons/trophy";
@@ -14,11 +13,8 @@ import Sidebar from "../../components/layout/Sidebar";
 import Header from "../../components/layout/Header";
 import useDashboardEngajamento from "../../hooks/useDashboardEngajamento";
 import { ErrorState, LoadingState } from "../../components/ui/DataState";
-
-const MODULOS = [
-  { nome: "Panorama Acadêmico", rota: "/dashboard-academica" },
-  { nome: "Engajamento de Ativid.", rota: "/engajamento-atividades" },
-];
+import DashboardKpiCard from "../../components/features/dashboard/DashboardKpiCard";
+import DashboardModuleNavigation from "../../components/features/dashboard/DashboardModuleNavigation";
 
 const formatarNumero = (valor) => Number(valor || 0).toLocaleString("pt-BR");
 
@@ -62,48 +58,15 @@ function BarraProgresso({ percentual, cor, altura = "h-2", fundo = "bg-slate-200
   );
 }
 
-function ModulosDeControle() {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-
-  return (
-    <section aria-labelledby="titulo-modulos">
-      <h2 id="titulo-modulos" className="text-base font-bold text-slate-600">
-        Módulos de Controle
-      </h2>
-      <div className="mt-3 inline-flex flex-wrap gap-2 rounded-lg bg-slate-200/60 p-1.5">
-        {MODULOS.map((modulo) => {
-          const ativo = pathname === modulo.rota;
-          return (
-            <button
-              key={modulo.rota}
-              type="button"
-              aria-current={ativo ? "page" : undefined}
-              onClick={() => !ativo && navigate(modulo.rota)}
-              className={`rounded-md px-3 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-2 ${
-                ativo
-                  ? "bg-green-700 font-bold text-white shadow-sm"
-                  : "bg-slate-200 font-medium text-slate-700 hover:bg-slate-300"
-              }`}
-            >
-              {modulo.nome}
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
 function CardImpactoEventos({ impacto }) {
   return (
-    <article className="flex min-h-[160px] flex-col justify-between rounded-xl border-l-4 border-green-700 bg-white p-4 shadow-sm">
+    <DashboardKpiCard className="flex flex-col justify-between">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-[13px] font-medium uppercase text-slate-700">
+          <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-400">
             Impacto dos Eventos
           </h3>
-          <p className="mt-3 text-5xl font-black leading-none tracking-tight text-slate-800">
+          <p className="mt-3 text-4xl font-black leading-none tracking-tight text-slate-800">
             {formatarNumero(impacto.total_participantes)}
           </p>
           <p className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-green-800">
@@ -122,19 +85,19 @@ function CardImpactoEventos({ impacto }) {
       <div className="mt-4">
         <BarraProgresso percentual={impacto.adesao_media} cor="bg-green-700" />
       </div>
-    </article>
+    </DashboardKpiCard>
   );
 }
 
 function CardPublicoExterno({ publico }) {
   return (
-    <article className="flex min-h-[160px] flex-col rounded-xl bg-white p-4 shadow-sm">
-      <h3 className="text-[13px] font-medium uppercase text-slate-700">
+    <DashboardKpiCard className="flex flex-col">
+      <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-400">
         Público Externo
       </h3>
       <div className="mt-2 grid flex-1 grid-cols-1 items-center gap-4 sm:grid-cols-[auto_1fr]">
         <div className="sm:pr-6">
-          <p className="text-5xl font-black leading-none tracking-tight text-slate-800">
+          <p className="text-4xl font-black leading-none tracking-tight text-slate-800">
             {formatarNumero(publico.alcance)}
           </p>
           <p className="mt-3 text-[11px] font-semibold uppercase text-blue-500">
@@ -155,19 +118,19 @@ function CardPublicoExterno({ publico }) {
           </p>
         </div>
       </div>
-    </article>
+    </DashboardKpiCard>
   );
 }
 
 function CardSecretariaDestaque({ secretaria }) {
   return (
-    <article className="relative flex min-h-[160px] flex-col overflow-hidden rounded-xl bg-white p-3 shadow-sm">
+    <DashboardKpiCard className="relative flex flex-col overflow-hidden">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -right-6 -top-6 size-20 rounded-full border-[10px] border-yellow-100"
       />
       <div className="relative">
-        <h3 className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-400">
+        <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-400">
           Secretaria em Destaque
         </h3>
         <span className="mt-1.5 block h-0.5 w-8 rounded-full bg-yellow-400" />
@@ -208,7 +171,7 @@ function CardSecretariaDestaque({ secretaria }) {
           Ainda não há eventos realizados com participantes registrados.
         </p>
       )}
-    </article>
+    </DashboardKpiCard>
   );
 }
 
@@ -398,15 +361,15 @@ function DashboardEngajamento() {
   } = useDashboardEngajamento();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F5F6F8] font-sans">
+    <div className="flex h-screen overflow-hidden bg-[#F8FAFC] font-sans">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header titulo="Dashboard's" icone={Home} />
+        <Header titulo="Engajamento das Atividades" icone={Home} />
 
         <main className="custom-scrollbar flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-[1400px] flex-col gap-6 p-6">
-            <ModulosDeControle />
+            <DashboardModuleNavigation />
 
             {carregando ? (
               <LoadingState message="Carregando engajamento das atividades..." />
@@ -414,7 +377,7 @@ function DashboardEngajamento() {
               <ErrorState message={erro} onRetry={carregarDashboard} />
             ) : (
               <>
-                <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_1.27fr_0.73fr]">
+                <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
                   <CardImpactoEventos impacto={impacto} />
                   <CardPublicoExterno publico={publicoExterno} />
                   <CardSecretariaDestaque secretaria={secretariaDestaque} />

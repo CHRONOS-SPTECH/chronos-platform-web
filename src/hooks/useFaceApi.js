@@ -2,15 +2,18 @@ import { useState, useEffect, useCallback, useRef } from "react";
 
 let modelosCarregando;
 
+const MODEL_URL = (
+  import.meta.env.VITE_FACE_MODEL_URL || `${import.meta.env.BASE_URL}models`
+).replace(/\/$/, "");
+
 async function carregarModelos() {
   if (!modelosCarregando) {
     modelosCarregando = import("face-api.js")
       .then(async (faceapi) => {
-        const modelUrl = `${import.meta.env.BASE_URL}models`;
         await Promise.all([
-          faceapi.nets.tinyFaceDetector.loadFromUri(modelUrl),
-          faceapi.nets.faceLandmark68Net.loadFromUri(modelUrl),
-          faceapi.nets.faceRecognitionNet.loadFromUri(modelUrl),
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
         ]);
         return faceapi;
       })
@@ -40,7 +43,7 @@ export const useFaceApi = () => {
         }
       } catch (error) {
         console.error("Erro ao carregar modelos do face-api:", {
-          modeloUrl: `${import.meta.env.BASE_URL}models`,
+          modeloUrl: MODEL_URL,
           mensagem: error?.message,
           erro: error,
         });

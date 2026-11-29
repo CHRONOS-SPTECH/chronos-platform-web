@@ -69,6 +69,18 @@ export default function useAgendaInstrutor() {
     carregarAulasDoInstrutor();
   }, [carregarAulasDoInstrutor]);
 
+  useEffect(() => {
+    const atualizarAoRetornar = () => {
+      if (document.visibilityState === "visible") carregarAulasDoInstrutor();
+    };
+    window.addEventListener("focus", atualizarAoRetornar);
+    document.addEventListener("visibilitychange", atualizarAoRetornar);
+    return () => {
+      window.removeEventListener("focus", atualizarAoRetornar);
+      document.removeEventListener("visibilitychange", atualizarAoRetornar);
+    };
+  }, [carregarAulasDoInstrutor]);
+
   const { semanaTexto, mesAnoTexto } = useMemo(
     () => obterTextoSemanaDoMes(datasDaSemana),
     [datasDaSemana],

@@ -6,7 +6,12 @@ import Sidebar from "../../components/layout/Sidebar";
 import Header from "../../components/layout/Header";
 import AgeChart from "../../components/features/dashboard/AgeChart";
 import useDashboardAcademica from "../../hooks/useDashboardAcademica";
-import { LoadingState } from "../../components/ui/DataState";
+import {
+  ErrorState,
+  LoadingState,
+} from "../../components/ui/DataState";
+import DashboardKpiCard from "../../components/features/dashboard/DashboardKpiCard";
+import DashboardModuleNavigation from "../../components/features/dashboard/DashboardModuleNavigation";
 
 function DashboardAcademica() {
   const {
@@ -14,6 +19,8 @@ function DashboardAcademica() {
     dadosGenero,
     dadosFaixaEtaria,
     carregando,
+    erro,
+    carregarDashboard,
     totalPessoas,
     membros,
     provacionistas,
@@ -24,30 +31,34 @@ function DashboardAcademica() {
     obterEstiloPorGenero,
   } = useDashboardAcademica();
 
-  if (carregando) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-[#F8FAFC] p-6">
-        <div className="w-full max-w-lg"><LoadingState message="Carregando indicadores acadêmicos..." /></div>
-      </div>
-    );
-  }
-
+  const ocultarDados = carregando || Boolean(erro);
   const membrosPerc = indicadores.membrosPercentual;
   const provacPerc = indicadores.provacionistasPercentual;
   const externoPerc = indicadores.externosPercentual;
   const ativoComunidadePerc = indicadores.engajamentoPercentual;
 
   return (
-    <div className="flex h-screen bg-[#F8FAFC] overflow-hidden font-sans">
+    <div className="flex h-screen overflow-hidden bg-[#F8FAFC] font-sans">
       <Sidebar />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col">
         <Header titulo="Dashboard Acadêmica" icone={Home} />
 
-        <main className="flex-1 overflow-y-auto custom-scrollbar">
-          <div className="max-w-[1400px] mx-auto p-6 flex flex-col gap-5">
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-              <div className="bg-white rounded-2xl shadow-sm border-l-4 border-green-600 p-4 flex flex-col justify-between min-h-[135px]">
+        <main className="custom-scrollbar flex-1 overflow-y-auto">
+          <div className="mx-auto flex max-w-[1400px] flex-col gap-6 p-6">
+            <DashboardModuleNavigation />
+
+            {carregando ? (
+              <LoadingState message="Carregando indicadores acadêmicos..." />
+            ) : erro ? (
+              <ErrorState message={erro} onRetry={carregarDashboard} />
+            ) : null}
+            <div
+              className={`grid grid-cols-1 gap-5 xl:grid-cols-3 ${
+                ocultarDados ? "hidden" : ""
+              }`}
+            >
+              <DashboardKpiCard className="flex flex-col justify-between">
                 <div>
                   <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                     Comunidade Acadêmica
@@ -99,9 +110,9 @@ function DashboardAcademica() {
                     <span>Externo</span>
                   </div>
                 </div>
-              </div>
+              </DashboardKpiCard>
 
-              <div className="bg-white rounded-2xl shadow-sm border-l-4 border-green-600 p-4 flex items-center justify-between min-h-[135px]">
+              <DashboardKpiCard className="flex items-center justify-between">
                 <div>
                   <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                     Capacidade Pedagógica
@@ -121,43 +132,47 @@ function DashboardAcademica() {
                   </div>
                   <div className="w-10 h-10 rounded-full bg-green-200 border-2 border-white shadow-sm" />
                 </div>
-              </div>
+              </DashboardKpiCard>
 
-              <div className="bg-green-700 text-white rounded-2xl shadow-sm p-4 flex flex-col justify-between min-h-[135px]">
-                <h3 className="text-[11px] font-black uppercase tracking-wider opacity-90">
+              <DashboardKpiCard className="flex flex-col justify-between">
+                <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   Engajamento Voluntário
                 </h3>
 
                 <div className="flex justify-between items-end mt-2">
                   <div>
-                    <h1 className="text-4xl font-black tracking-tight">
+                    <h1 className="text-4xl font-black tracking-tight text-slate-800">
                       {ativos}
                     </h1>
-                    <p className="text-xs opacity-90 font-medium">
+                    <p className="text-xs font-medium text-slate-500">
                       Membros Ativos
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <h1 className="text-3xl font-black tracking-tight text-green-200">
+                    <h1 className="text-3xl font-black tracking-tight text-green-700">
                       {ativoComunidadePerc}%
                     </h1>
-                    <p className="text-[9px] opacity-75 font-semibold uppercase tracking-wider">
+                    <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">
                       Da Comunidade
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-2 h-1.5 rounded-full bg-green-900 overflow-hidden">
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full bg-white rounded-full transition-all duration-500"
+                    className="h-full rounded-full bg-green-700 transition-all duration-500"
                     style={{ width: `${ativoComunidadePerc}%` }}
                   />
                 </div>
-              </div>
+              </DashboardKpiCard>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div
+              className={`bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden ${
+                ocultarDados ? "hidden" : ""
+              }`}
+            >
               <div className="grid grid-cols-1 xl:grid-cols-[280px_1fr]">
                 <div className="p-5 border-b xl:border-b-0 xl:border-r border-slate-100 flex flex-col bg-slate-50/30 justify-between">
                   <div>

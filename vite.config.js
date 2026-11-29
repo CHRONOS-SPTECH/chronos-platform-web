@@ -1,6 +1,29 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { cpSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+
+function copyPublicFilesWithoutModels() {
+  return {
+    name: "copy-public-files-without-face-models",
+    closeBundle() {
+      const publicDirectory = resolve(process.cwd(), "public");
+      const outputDirectory = resolve(process.cwd(), "dist");
+      if (!existsSync(publicDirectory)) return;
+
+      mkdirSync(outputDirectory, { recursive: true });
+      for (const entry of readdirSync(publicDirectory, { withFileTypes: true })) {
+        if (entry.isFile()) {
+          cpSync(
+            resolve(publicDirectory, entry.name),
+            resolve(outputDirectory, entry.name),
+          );
+        }
+      }
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -42,13 +65,14 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), copyPublicFilesWithoutModels()],
     ...(isProduction && {
       esbuild: {
         drop: ["console", "debugger"],
       },
     }),
     build: {
+      copyPublicDir: false,
       minify: "esbuild",
       sourcemap: false,
       reportCompressedSize: false,

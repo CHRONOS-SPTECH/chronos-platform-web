@@ -26,6 +26,15 @@ export default function DiarioRecente() {
       }
     }
     buscarAulas();
+    const atualizarAoRetornar = () => {
+      if (document.visibilityState === "visible") buscarAulas();
+    };
+    window.addEventListener("focus", atualizarAoRetornar);
+    document.addEventListener("visibilitychange", atualizarAoRetornar);
+    return () => {
+      window.removeEventListener("focus", atualizarAoRetornar);
+      document.removeEventListener("visibilitychange", atualizarAoRetornar);
+    };
   }, []);
 
   if (loading) {

@@ -89,7 +89,6 @@ export default function useDashboardAcademica() {
     ativos,
     indicadores,
     generoDistribuicao: dadosGenero?.distribuicao_genero ?? [],
-    faixaEtariaDistribuicao: dadosFaixaEtaria?.faixas_etarias ?? [],
     carregarDashboard,
     obterEstiloPorGenero,
   };

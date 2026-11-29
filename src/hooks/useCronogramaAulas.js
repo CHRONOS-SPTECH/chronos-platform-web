@@ -65,6 +65,18 @@ export default function useCronogramaAulas() {
     carregarAulas();
   }, [carregarAulas]);
 
+  useEffect(() => {
+    const atualizarAoRetornar = () => {
+      if (document.visibilityState === "visible") carregarAulas();
+    };
+    window.addEventListener("focus", atualizarAoRetornar);
+    document.addEventListener("visibilitychange", atualizarAoRetornar);
+    return () => {
+      window.removeEventListener("focus", atualizarAoRetornar);
+      document.removeEventListener("visibilitychange", atualizarAoRetornar);
+    };
+  }, [carregarAulas]);
+
   const datas = useMemo(
     () =>
       visualizacao === "mes"
