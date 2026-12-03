@@ -28,6 +28,7 @@ function Presenca() {
     carregando,
     error,
     alternarPresenca,
+    atualizarJustificativa,
     salvarChamada,
   } = usePresenca({
     idTurma: identificadorTurma,
@@ -167,6 +168,7 @@ function Presenca() {
                   alunos={alunos}
                   dadosAula={aula}
                   onTogglePresenca={alternarPresenca}
+                  onAtualizarJustificativa={atualizarJustificativa}
                   onSalvarChamada={salvarChamada}
                   carregando={carregando}
                   pagina={pagina}

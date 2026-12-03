@@ -24,9 +24,7 @@ const DashboardEngajamento = lazy(
   () => import("../pages/instrutor/DashboardEngajamento"),
 );
 const Eventos = lazy(() => import("../pages/secretaria/Eventos"));
-const DetalhesEvento = lazy(
-  () => import("../pages/secretaria/DetalhesEvento"),
-);
+const ChamadaEvento = lazy(() => import("../pages/secretaria/ChamadaEvento"));
 const FormularioEvento = lazy(
   () => import("../pages/secretaria/FormularioEvento"),
 );
@@ -138,8 +136,8 @@ export const routes = createBrowserRouter([
     element: <PrivateRoute element={lazyPage(FormularioEvento)} />,
   },
   {
-    path: "/eventos/:id",
-    element: <PrivateRoute element={lazyPage(DetalhesEvento)} />,
+    path: "/eventos/:id/chamada",
+    element: <PrivateRoute element={lazyPage(ChamadaEvento)} />,
   },
   {
     path: "/usuarios",

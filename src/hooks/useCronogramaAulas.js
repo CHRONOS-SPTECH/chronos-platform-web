@@ -40,10 +40,8 @@ export default function useCronogramaAulas() {
   useEffect(() => {
     turmaService.listarTurmas().then(setTurmas).catch(console.error);
     pessoaService
-      .listarPessoas()
-      .then((pessoas) =>
-        setProfessores(pessoas.filter((p) => p.tipo_vinculo_id === 4)),
-      )
+      .listarInstrutores()
+      .then(setProfessores)
       .catch(console.error);
     temaService.listarTemas().then(setTemas).catch(console.error);
   }, []);

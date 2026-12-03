@@ -265,10 +265,8 @@ export default function FormularioEvento() {
       );
       navigate(
         editing
-          ? `/eventos/${id}`
-          : savedId
-            ? `/eventos/${savedId}`
-            : "/eventos",
+          ? "/eventos"
+          : "/eventos",
         { replace: true, state: { evento: saved } },
       );
     } catch (requestError) {

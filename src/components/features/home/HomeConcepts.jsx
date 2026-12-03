@@ -390,7 +390,7 @@ export default function HomeConcepts({ role = "diretor", onStartAttendance }) {
                   <EventsCard
                     events={events}
                     timeZone={timeZone}
-                    onNavigate={(id) => navigate(id ? `/eventos/${id}` : "/eventos")}
+                    onNavigate={() => navigate("/eventos")}
                   />
                   {role === "secretaria" ? (
                     <AllocationsCard
