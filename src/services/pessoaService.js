@@ -13,6 +13,11 @@ const pessoaService = {
     return Array.isArray(response.data?.content) ? response.data.content : response.data;
   },
 
+  listarInstrutores: async () => {
+    const response = await api.get("/pessoas/instrutores");
+    return response.data;
+  },
+
   listarPessoasDetalhadas: async ({ page = 0, size = 20, sort = "nome,asc" } = {}) => {
     const response = await api.get("/pessoas/details", { params: { page, size, sort } });
     return response.data;

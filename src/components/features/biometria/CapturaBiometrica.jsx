@@ -6,6 +6,7 @@ export const CapturaBiometrica = ({ aoCapturarFoto }) => {
     referenciaVideo,
     carregouModelos,
     erroCarregamento,
+    tentarCarregarModelos,
     rostoAlinhado,
     mensagemFeedback,
     previewFoto,
@@ -16,8 +17,15 @@ export const CapturaBiometrica = ({ aoCapturarFoto }) => {
 
   if (erroCarregamento) {
     return (
-      <div className="p-4 text-red-600 bg-red-50 border border-red-200 rounded-lg">
-        {erroCarregamento}
+      <div className="flex flex-col items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-center text-red-700">
+        <p>{erroCarregamento}</p>
+        <button
+          type="button"
+          onClick={tentarCarregarModelos}
+          className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+        >
+          Tentar novamente
+        </button>
       </div>
     );
   }

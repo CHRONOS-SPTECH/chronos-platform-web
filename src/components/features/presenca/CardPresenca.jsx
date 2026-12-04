@@ -1,15 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import TabelaAlunos from "./TabelaAlunos";
 import ModalConfirmacao from "./ModalConfirmacao";
 import { useToast } from "../../feedback/ToastProvider";
 import BookOpen from "lucide-react/icons/book-open";
-import aulaService from "../../../services/aulaService";
 
 function CardPresenca({
   alunos,
   dadosAula,
   onTogglePresenca,
+  onAtualizarJustificativa,
   onSalvarChamada,
   carregando,
   pagina,
@@ -58,6 +58,7 @@ function CardPresenca({
         <TabelaAlunos
           alunos={alunos}
           onTogglePresenca={onTogglePresenca}
+          onAtualizarJustificativa={onAtualizarJustificativa}
           visualizarChamada={chamadaJaFeita}
         />
         <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500">

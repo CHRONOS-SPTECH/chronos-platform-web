@@ -178,7 +178,7 @@ export default function FormularioEvento() {
       setLoading(false);
     };
     load();
-  }, [editing, id]);
+  }, [editing, id, toast]);
 
   const handleChange = ({ target }) =>
     setFormData((current) => ({
@@ -265,10 +265,8 @@ export default function FormularioEvento() {
       );
       navigate(
         editing
-          ? `/eventos/${id}`
-          : savedId
-            ? `/eventos/${savedId}`
-            : "/eventos",
+          ? "/eventos"
+          : "/eventos",
         { replace: true, state: { evento: saved } },
       );
     } catch (requestError) {

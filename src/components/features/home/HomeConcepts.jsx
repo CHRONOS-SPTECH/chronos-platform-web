@@ -390,7 +390,7 @@ export default function HomeConcepts({ role = "diretor", onStartAttendance }) {
                   <EventsCard
                     events={events}
                     timeZone={timeZone}
-                    onNavigate={(id) => navigate(id ? `/eventos/${id}` : "/eventos")}
+                    onNavigate={() => navigate("/eventos")}
                   />
                   {role === "secretaria" ? (
                     <AllocationsCard
@@ -406,7 +406,6 @@ export default function HomeConcepts({ role = "diretor", onStartAttendance }) {
                       unit={chartUnit}
                       total={chart?.total}
                       series={chartSeries}
-                      timeZone={timeZone}
                       periodStart={chart?.periodStart}
                       periodEnd={chart?.periodEnd}
                     />
@@ -556,7 +555,6 @@ function WeeklyCard({
   unit,
   total,
   series,
-  timeZone,
   periodStart,
   periodEnd,
 }) {

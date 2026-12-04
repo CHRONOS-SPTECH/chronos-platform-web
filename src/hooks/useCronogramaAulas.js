@@ -40,10 +40,8 @@ export default function useCronogramaAulas() {
   useEffect(() => {
     turmaService.listarTurmas().then(setTurmas).catch(console.error);
     pessoaService
-      .listarPessoas()
-      .then((pessoas) =>
-        setProfessores(pessoas.filter((p) => p.tipo_vinculo_id === 4)),
-      )
+      .listarInstrutores()
+      .then(setProfessores)
       .catch(console.error);
     temaService.listarTemas().then(setTemas).catch(console.error);
   }, []);
@@ -200,7 +198,7 @@ export default function useCronogramaAulas() {
       );
       if (!item) return;
       const horaFormatada = `${String(hora).slice(0, 2)}:00:00`;
-      if (Boolean(item.chamadaFeita ?? item.aula.chamadaFeita)) {
+      if (item.chamadaFeita ?? item.aula.chamadaFeita) {
         toast.error("Aulas com presença registrada não podem ser remanejadas.");
         return;
       }
@@ -275,7 +273,7 @@ export default function useCronogramaAulas() {
 
   const aoDesalocar = useCallback(
     async (item) => {
-      if (Boolean(item?.chamadaFeita ?? item?.aula?.chamadaFeita)) {
+      if (item?.chamadaFeita ?? item?.aula?.chamadaFeita) {
         toast.error("Aulas com presença registrada não podem ser desalocadas.");
         return;
       }

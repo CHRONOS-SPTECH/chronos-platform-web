@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import ClipboardList from "lucide-react/icons/clipboard-list";
 import CalendarDays from "lucide-react/icons/calendar-days";
@@ -9,7 +8,7 @@ import Header from "../../components/layout/Header";
 import Sidebar from "../../components/layout/Sidebar";
 import CardPresenca from "../../components/features/presenca/CardPresenca";
 import usePresenca from "../../hooks/usePresenca";
-import { LoadingState } from "../../components/ui/DataState";
+import { ErrorState, LoadingState } from "../../components/ui/DataState";
 import { parseDataLocal } from "../../utils/CronogramaUtils";
 
 function Presenca() {
@@ -28,6 +27,7 @@ function Presenca() {
     carregando,
     error,
     alternarPresenca,
+    atualizarJustificativa,
     salvarChamada,
   } = usePresenca({
     idTurma: identificadorTurma,
@@ -152,7 +152,9 @@ function Presenca() {
 
           {/* Listagem de Alunos / Formulário de Chamada */}
           <div className="p-8 flex-1">
-            {!alunos || alunos.length === 0 ? (
+            {error ? (
+              <ErrorState message={error} />
+            ) : !alunos || alunos.length === 0 ? (
               <div className="text-center py-12 text-sm text-slate-400 font-medium bg-white rounded-2xl border border-slate-100 shadow-sm">
                 Nenhum aluno matriculado nesta turma.
               </div>
@@ -167,6 +169,7 @@ function Presenca() {
                   alunos={alunos}
                   dadosAula={aula}
                   onTogglePresenca={alternarPresenca}
+                  onAtualizarJustificativa={atualizarJustificativa}
                   onSalvarChamada={salvarChamada}
                   carregando={carregando}
                   pagina={pagina}

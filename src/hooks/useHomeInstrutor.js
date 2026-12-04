@@ -8,7 +8,7 @@ import { getHojeIso } from "../utils/DateUtils";
 
 const selecionarAulaParaPresenca = (aulasHoje) => {
   const aulaEmAberto = aulasHoje.find(
-    (item) => !Boolean(item?.chamadaFeita ?? item?.aula?.chamadaFeita),
+    (item) => !(item?.chamadaFeita ?? item?.aula?.chamadaFeita),
   );
 
   return aulaEmAberto || aulasHoje[0] || null;

@@ -19,6 +19,7 @@ export const useCapturaBiometrica = (aoCapturarFoto) => {
     modelsLoaded: carregouModelos,
     loadingError: erroCarregamento,
     detectFace: detectarRosto,
+    retryLoading: tentarCarregarModelos,
   } = useFaceApi();
 
   const [transmissaoCamera, setTransmissaoCamera] = useState(null);
@@ -29,29 +30,42 @@ export const useCapturaBiometrica = (aoCapturarFoto) => {
   const [previewFoto, setPreviewFoto] = useState(null);
   const [tamanhoImagem, setTamanhoImagem] = useState(null);
 
+  useEffect(() => {
+    if (!previewFoto) return;
+    return () => URL.revokeObjectURL(previewFoto);
+  }, [previewFoto]);
+
   // Inicializa a webcam
   useEffect(() => {
     let transmissaoAtual = null;
+    let active = true;
 
     const iniciarCamera = async () => {
       try {
         transmissaoAtual = await navigator.mediaDevices.getUserMedia({
           video: { width: 1280, height: 720, facingMode: "user" },
         });
+        if (!active) {
+          transmissaoAtual.getTracks().forEach((faixa) => faixa.stop());
+          return;
+        }
         if (referenciaVideo.current) {
           referenciaVideo.current.srcObject = transmissaoAtual;
         }
         setTransmissaoCamera(transmissaoAtual);
-      } catch (err) {
-        setMensagemFeedback(
-          "Erro ao acessar a webcam. Verifique as permissões.",
-        );
+      } catch {
+        if (active) {
+          setMensagemFeedback(
+            "Não foi possível acessar a câmera. Verifique as permissões e tente novamente.",
+          );
+        }
       }
     };
 
     if (carregouModelos) iniciarCamera();
 
     return () => {
+      active = false;
       if (transmissaoAtual) {
         transmissaoAtual.getTracks().forEach((faixa) => faixa.stop());
       }
@@ -64,12 +78,17 @@ export const useCapturaBiometrica = (aoCapturarFoto) => {
     if (!video || !transmissaoCamera || previewFoto) return;
 
     video.srcObject = transmissaoCamera;
-    video.play().catch(() => {});
+    video.play().catch(() => {
+      setMensagemFeedback(
+        "Não foi possível iniciar a câmera. Verifique as permissões e tente novamente.",
+      );
+    });
   }, [transmissaoCamera, previewFoto]);
 
   // Loop de validação do alinhamento do rosto
   useEffect(() => {
     let idIntervalo = null;
+    let deteccaoEmCurso = false;
 
     if (
       carregouModelos &&
@@ -78,65 +97,76 @@ export const useCapturaBiometrica = (aoCapturarFoto) => {
       !previewFoto
     ) {
       idIntervalo = setInterval(async () => {
+        if (deteccaoEmCurso) return;
         const video = referenciaVideo.current;
         if (!video || video.paused || video.ended) return;
 
-        const deteccao = await detectarRosto(video);
+        deteccaoEmCurso = true;
+        try {
+          const deteccao = await detectarRosto(video);
 
-        if (!deteccao) {
-          if (
-            Date.now() - ultimoAlinhamentoEm.current >
-            TOLERANCIA_ALINHAMENTO_MS
-          ) {
-            setRostoAlinhado(false);
+          if (!deteccao) {
+            if (
+              Date.now() - ultimoAlinhamentoEm.current >
+              TOLERANCIA_ALINHAMENTO_MS
+            ) {
+              setRostoAlinhado(false);
+            }
+            setMensagemFeedback("Nenhum rosto detectado");
+            return;
           }
-          setMensagemFeedback("Nenhum rosto detectado");
-          return;
-        }
 
-        const { box: caixaRosto } = deteccao.detection;
-        const larguraVideo = video.videoWidth || 1;
-        const alturaVideo = video.videoHeight || 1;
+          const { box: caixaRosto } = deteccao.detection;
+          const larguraVideo = video.videoWidth || 1;
+          const alturaVideo = video.videoHeight || 1;
 
-        const centroRostoX =
-          (caixaRosto.x + caixaRosto.width / 2) / larguraVideo;
-        const centroRostoY =
-          (caixaRosto.y + caixaRosto.height / 2) / alturaVideo;
-        const proporcaoLarguraRosto = caixaRosto.width / larguraVideo;
+          const centroRostoX =
+            (caixaRosto.x + caixaRosto.width / 2) / larguraVideo;
+          const centroRostoY =
+            (caixaRosto.y + caixaRosto.height / 2) / alturaVideo;
+          const proporcaoLarguraRosto = caixaRosto.width / larguraVideo;
 
-        const estaCentralizadoX =
-          Math.abs(centroRostoX - ALVO_MASCARA.centroX) < 0.16;
-        const estaCentralizadoY =
-          Math.abs(centroRostoY - ALVO_MASCARA.centroY) < 0.16;
-        const estaNaDistanciaIdeal =
-          proporcaoLarguraRosto >= ALVO_MASCARA.proporcaoMinimaLargura &&
-          proporcaoLarguraRosto <= ALVO_MASCARA.proporcaoMaximaLargura;
+          const estaCentralizadoX =
+            Math.abs(centroRostoX - ALVO_MASCARA.centroX) < 0.16;
+          const estaCentralizadoY =
+            Math.abs(centroRostoY - ALVO_MASCARA.centroY) < 0.16;
+          const estaNaDistanciaIdeal =
+            proporcaoLarguraRosto >= ALVO_MASCARA.proporcaoMinimaLargura &&
+            proporcaoLarguraRosto <= ALVO_MASCARA.proporcaoMaximaLargura;
 
-        if (estaCentralizadoX && estaCentralizadoY && estaNaDistanciaIdeal) {
-          ultimaDeteccaoValida.current = deteccao;
-          ultimoAlinhamentoEm.current = Date.now();
-          setRostoAlinhado(true);
-          setMensagemFeedback("Rosto alinhado! Pode tirar a foto.");
-        } else if (!estaNaDistanciaIdeal) {
-          if (
-            Date.now() - ultimoAlinhamentoEm.current >
-            TOLERANCIA_ALINHAMENTO_MS
-          ) {
-            setRostoAlinhado(false);
+          if (estaCentralizadoX && estaCentralizadoY && estaNaDistanciaIdeal) {
+            ultimaDeteccaoValida.current = deteccao;
+            ultimoAlinhamentoEm.current = Date.now();
+            setRostoAlinhado(true);
+            setMensagemFeedback("Rosto alinhado! Pode tirar a foto.");
+          } else if (!estaNaDistanciaIdeal) {
+            if (
+              Date.now() - ultimoAlinhamentoEm.current >
+              TOLERANCIA_ALINHAMENTO_MS
+            ) {
+              setRostoAlinhado(false);
+            }
+            setMensagemFeedback(
+              proporcaoLarguraRosto < ALVO_MASCARA.proporcaoMinimaLargura
+                ? "Aproxime-se mais da câmera"
+                : "Afaste-se um pouco",
+            );
+          } else {
+            if (
+              Date.now() - ultimoAlinhamentoEm.current >
+              TOLERANCIA_ALINHAMENTO_MS
+            ) {
+              setRostoAlinhado(false);
+            }
+            setMensagemFeedback("Centralize o rosto no círculo");
           }
+        } catch {
+          setRostoAlinhado(false);
           setMensagemFeedback(
-            proporcaoLarguraRosto < ALVO_MASCARA.proporcaoMinimaLargura
-              ? "Aproxime-se mais da câmera"
-              : "Afaste-se um pouco",
+            "Não foi possível analisar o rosto. Feche a captura e tente novamente.",
           );
-        } else {
-          if (
-            Date.now() - ultimoAlinhamentoEm.current >
-            TOLERANCIA_ALINHAMENTO_MS
-          ) {
-            setRostoAlinhado(false);
-          }
-          setMensagemFeedback("Centralize o rosto no círculo");
+        } finally {
+          deteccaoEmCurso = false;
         }
       }, 200);
     }
@@ -158,16 +188,33 @@ export const useCapturaBiometrica = (aoCapturarFoto) => {
     canvas.width = Math.round(video.videoWidth * escala);
     canvas.height = Math.round(video.videoHeight * escala);
     const contexto = canvas.getContext("2d");
+    if (!contexto) {
+      setMensagemFeedback("Não foi possível capturar a imagem. Tente novamente.");
+      return;
+    }
 
     contexto.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const deteccaoFinal = await detectarRosto(video);
+    let deteccaoFinal;
+    try {
+      deteccaoFinal = await detectarRosto(video);
+    } catch {
+      setMensagemFeedback(
+        "Não foi possível processar a captura. Tente novamente.",
+      );
+      return;
+    }
     const deteccaoParaCaptura = deteccaoFinal || ultimaDeteccaoValida.current;
 
     if (deteccaoParaCaptura) {
       const vetorBiometrico = Array.from(deteccaoParaCaptura.descriptor);
       canvas.toBlob(
         (imagemBlob) => {
-          if (!imagemBlob) return;
+          if (!imagemBlob) {
+            setMensagemFeedback(
+              "Não foi possível gerar a imagem. Tente capturar novamente.",
+            );
+            return;
+          }
 
           const imagemPreview = URL.createObjectURL(imagemBlob);
           setPreviewFoto(imagemPreview);
@@ -200,6 +247,10 @@ export const useCapturaBiometrica = (aoCapturarFoto) => {
         "image/jpeg",
         0.8,
       );
+    } else {
+      setMensagemFeedback(
+        "Não foi possível identificar o rosto na captura. Tente novamente.",
+      );
     }
   }, [rostoAlinhado, detectarRosto, aoCapturarFoto]);
 
@@ -210,14 +261,14 @@ export const useCapturaBiometrica = (aoCapturarFoto) => {
     ultimaDeteccaoValida.current = null;
     ultimoAlinhamentoEm.current = 0;
     setMensagemFeedback("Alinhe o rosto no círculo...");
-    if (previewFoto) URL.revokeObjectURL(previewFoto);
     if (aoCapturarFoto) aoCapturarFoto(null);
-  }, [aoCapturarFoto, previewFoto]);
+  }, [aoCapturarFoto]);
 
   return {
     referenciaVideo,
     carregouModelos,
     erroCarregamento,
+    tentarCarregarModelos,
     rostoAlinhado,
     mensagemFeedback,
     previewFoto,

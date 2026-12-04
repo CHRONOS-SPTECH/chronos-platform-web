@@ -59,7 +59,7 @@ export default function ModalAluno({
       console.error("Erro ao carregar tipos de vínculo:", error);
       toast.error("Não foi possível carregar os tipos de vínculo.");
     });
-  }, [isOpen]);
+  }, [isOpen, toast]);
 
   useEffect(() => {
     if (!isOpen || publicoExterno || valoresPadrao) return;
@@ -67,7 +67,7 @@ export default function ModalAluno({
       console.error("Erro ao carregar turmas:", error);
       toast.error("Não foi possível carregar as turmas para matrícula.");
     });
-  }, [isOpen, publicoExterno, valoresPadrao]);
+  }, [isOpen, publicoExterno, valoresPadrao, toast]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -102,7 +102,7 @@ export default function ModalAluno({
       if (!cancelada) setBuscandoCep(false);
     });
     return () => { cancelada = true; };
-  }, [formulario.cep]);
+  }, [formulario.cep, toast]);
 
   if (!isOpen) return null;
 

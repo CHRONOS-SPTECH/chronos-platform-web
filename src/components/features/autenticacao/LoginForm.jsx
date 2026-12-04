@@ -42,8 +42,14 @@ function LoginForm({ onForgotPassword, onStatusChange }) {
       preloadPostLoginPages();
       navigate("/perfis", { replace: true });
     } catch (err) {
-      const errorMsg =
-        err.response?.data?.message || "E-mail ou senha incorretos.";
+      const status = err.response?.status;
+      const errorMsg = !err.response
+        ? "Não foi possível conectar ao serviço. Verifique sua conexão e tente novamente."
+        : status === 401
+          ? "E-mail ou senha incorretos."
+          : status >= 500
+            ? "Serviço temporariamente indisponível. Tente novamente."
+            : "Não foi possível realizar o acesso. Verifique os dados e tente novamente.";
 
       onStatusChange({
         type: "error",

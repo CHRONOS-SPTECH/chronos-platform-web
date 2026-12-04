@@ -1,6 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import sessionService from "../services/sessionService";
 import {
   loadHomeDiretor,
   loadHomeInstrutor,
@@ -9,6 +8,7 @@ import {
 } from "./preloadPages";
 
 import Login from "../pages/Login";
+import { LazyRoutePage, PrivateRoute } from "./routeComponents";
 
 const Perfils = lazy(loadPerfils);
 const HomeInstrutor = lazy(loadHomeInstrutor);
@@ -24,9 +24,7 @@ const DashboardEngajamento = lazy(
   () => import("../pages/instrutor/DashboardEngajamento"),
 );
 const Eventos = lazy(() => import("../pages/secretaria/Eventos"));
-const DetalhesEvento = lazy(
-  () => import("../pages/secretaria/DetalhesEvento"),
-);
+const ChamadaEvento = lazy(() => import("../pages/secretaria/ChamadaEvento"));
 const FormularioEvento = lazy(
   () => import("../pages/secretaria/FormularioEvento"),
 );
@@ -37,48 +35,6 @@ const CronogramaAulas = lazy(
 );
 const GestaoAulas = lazy(() => import("../pages/secretaria/GestaoAulas"));
 const AgendaInstrutorView = lazy(() => import("../pages/instrutor/Agenda"));
-
-
-
-function PageLoading() {
-  return (
-    <main
-      className="flex min-h-screen items-center justify-center bg-slate-100 p-6"
-      role="status"
-      aria-live="polite"
-    >
-      <div className="flex max-w-sm flex-col items-center gap-4 rounded-2xl bg-white px-8 py-10 text-center shadow-lg">
-        <span
-          className="size-10 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-700"
-          aria-hidden="true"
-        />
-        <div>
-          <p className="font-semibold text-slate-800">Preparando sua tela</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Isso pode levar alguns instantes na primeira visita.
-          </p>
-        </div>
-      </div>
-    </main>
-  );
-}
-
-function lazyPage(Component) {
-  return (
-    <Suspense fallback={<PageLoading />}>
-      <Component />
-    </Suspense>
-  );
-}
-
-function PrivateRoute({ element }) {
-  const token = sessionService.getToken();
-  return token ? (
-    element
-  ) : (
-    <Navigate to="/login" replace state={{ unauthorized: true }} />
-  );
-}
 
 export const routes = createBrowserRouter([
   {
@@ -91,31 +47,31 @@ export const routes = createBrowserRouter([
   },
   {
     path: "/instrutor",
-    element: <PrivateRoute element={lazyPage(HomeInstrutor)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={HomeInstrutor} />} />,
   },
   {
     path: "/secretario",
-    element: <PrivateRoute element={lazyPage(HomeSecretario)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={HomeSecretario} />} />,
   },
   {
     path: "/administrador",
-    element: <PrivateRoute element={lazyPage(HomeDiretor)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={HomeDiretor} />} />,
   },
   {
     path: "/presenca/:idTurma/:idAula",
-    element: <PrivateRoute element={lazyPage(Presenca)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={Presenca} />} />,
   },
   {
     path: "/perfis",
-    element: <PrivateRoute element={lazyPage(Perfils)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={Perfils} />} />,
   },
   {
     path: "/turmas",
-    element: <PrivateRoute element={lazyPage(Turmas)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={Turmas} />} />,
   },
   {
     path: "/alunos",
-    element: <PrivateRoute element={lazyPage(Alunos)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={Alunos} />} />,
   },
   {
     path: "/agenda",
@@ -123,47 +79,47 @@ export const routes = createBrowserRouter([
   },
   {
     path: "/cronograma",
-    element: <PrivateRoute element={lazyPage(CronogramaAulas)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={CronogramaAulas} />} />,
   },
   {
     path: "/eventos",
-    element: <PrivateRoute element={lazyPage(Eventos)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={Eventos} />} />,
   },
   {
     path: "/eventos/novo",
-    element: <PrivateRoute element={lazyPage(FormularioEvento)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={FormularioEvento} />} />,
   },
   {
     path: "/eventos/editar/:id",
-    element: <PrivateRoute element={lazyPage(FormularioEvento)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={FormularioEvento} />} />,
   },
   {
-    path: "/eventos/:id",
-    element: <PrivateRoute element={lazyPage(DetalhesEvento)} />,
+    path: "/eventos/:id/chamada",
+    element: <PrivateRoute element={<LazyRoutePage component={ChamadaEvento} />} />,
   },
   {
     path: "/usuarios",
-    element: <PrivateRoute element={lazyPage(GestaoUsuarios)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={GestaoUsuarios} />} />,
   },
   {
     path: "/perfis-acessos",
-    element: <PrivateRoute element={lazyPage(PerfisAcessos)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={PerfisAcessos} />} />,
   },
   {
     path: "/dashboard-academica",
-    element: <PrivateRoute element={lazyPage(DashboardAcademica)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={DashboardAcademica} />} />,
   },
   {
     path: "/engajamento-atividades",
-    element: <PrivateRoute element={lazyPage(DashboardEngajamento)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={DashboardEngajamento} />} />,
   },
   {
     path: "/gestao-aulas",
-    element: <PrivateRoute element={lazyPage(GestaoAulas)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={GestaoAulas} />} />,
   },
   {
     path: "/minha-agenda",
-    element: <PrivateRoute element={lazyPage(AgendaInstrutorView)} />,
+    element: <PrivateRoute element={<LazyRoutePage component={AgendaInstrutorView} />} />,
   },
   {
     path: "*",

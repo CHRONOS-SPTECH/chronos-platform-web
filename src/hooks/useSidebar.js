@@ -112,7 +112,7 @@ export default function useSidebar() {
           const listaAulasHoje = aulasHoje;
           const aulaEmAberto = listaAulasHoje.find(
             (itemAula) =>
-              !Boolean(itemAula?.chamadaFeita ?? itemAula?.aula?.chamadaFeita),
+              !(itemAula?.chamadaFeita ?? itemAula?.aula?.chamadaFeita),
           );
           const aulaParaAbrir = aulaEmAberto || listaAulasHoje[0];
 
