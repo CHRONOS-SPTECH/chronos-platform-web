@@ -18,7 +18,7 @@ function Login() {
       toast.error("Você precisa estar logado para acessar esta página.");
       navigate(location.pathname, { replace: true, state: {} });
     }
-  }, []);
+  }, [location.pathname, location.state?.unauthorized, navigate, toast]);
 
   const atualizarStatus = (novoStatus) => {
     if (!novoStatus?.message) return;

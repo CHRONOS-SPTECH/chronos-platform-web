@@ -237,7 +237,13 @@ export function criarMenuPorTelas(config, telasPermitidas = []) {
             }
             return a.indiceOriginal - b.indiceOriginal;
           })
-          .map(({ ordem, indiceOriginal, grupo, ...item }) => item);
+          .map((item) => {
+            const itemVisivel = { ...item };
+            delete itemVisivel.ordem;
+            delete itemVisivel.indiceOriginal;
+            delete itemVisivel.grupo;
+            return itemVisivel;
+          });
 
         return { ...secao, label, itens };
       })

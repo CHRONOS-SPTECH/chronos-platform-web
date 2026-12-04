@@ -11,9 +11,15 @@ async function carregarModelos() {
     modelosCarregando = import("face-api.js")
       .then(async (faceapi) => {
         await Promise.all([
-          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+          faceapi.nets.tinyFaceDetector.isLoaded
+            ? Promise.resolve()
+            : faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.isLoaded
+            ? Promise.resolve()
+            : faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.isLoaded
+            ? Promise.resolve()
+            : faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
         ]);
         return faceapi;
       })
@@ -29,6 +35,7 @@ async function carregarModelos() {
 export const useFaceApi = () => {
   const [modelsLoaded, setModelsLoaded] = useState(false);
   const [loadingError, setLoadingError] = useState(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const faceApiRef = useRef(null);
 
   useEffect(() => {
@@ -49,7 +56,7 @@ export const useFaceApi = () => {
         });
         if (active) {
           setLoadingError(
-            "Não foi possível carregar o módulo de biometria facial.",
+            "Os modelos de biometria facial estão indisponíveis. Verifique sua conexão e tente novamente.",
           );
         }
       }
@@ -60,6 +67,12 @@ export const useFaceApi = () => {
     return () => {
       active = false;
     };
+  }, [loadAttempt]);
+
+  const retryLoading = useCallback(() => {
+    setModelsLoaded(false);
+    setLoadingError(null);
+    setLoadAttempt((attempt) => attempt + 1);
   }, []);
 
   const detectFace = useCallback(
@@ -81,5 +94,5 @@ export const useFaceApi = () => {
     [modelsLoaded],
   );
 
-  return { modelsLoaded, loadingError, detectFace };
+  return { modelsLoaded, loadingError, detectFace, retryLoading };
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import X from "lucide-react/icons/x";
 import Check from "lucide-react/icons/check";
 import CircleX from "lucide-react/icons/circle-x";
@@ -12,7 +12,7 @@ export default function ModalFormandos({ turma, onClose }) {
   const [itens, setItens] = useState([]);
   const [loading, setLoading] = useState(true);
   const [decidindo, setDecidindo] = useState(null);
-  const carregar = async () => {
+  const carregar = useCallback(async () => {
     setLoading(true);
     try {
       const page = await turmaService.listarFormandos(turma.id, { size: 100 });
@@ -25,10 +25,10 @@ export default function ModalFormandos({ turma, onClose }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast, turma.id]);
   useEffect(() => {
     carregar();
-  }, [turma.id]);
+  }, [carregar]);
   const decidir = async (pessoaId, aprovado) => {
     setDecidindo(pessoaId);
     try {

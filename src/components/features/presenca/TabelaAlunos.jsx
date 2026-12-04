@@ -23,7 +23,7 @@ function TabelaAlunos({ alunos, onTogglePresenca, onAtualizarJustificativa, visu
           <tbody>
             {alunos.map((aluno, idx) => {
               const pct = Math.max(0, Math.min(100, Number(aluno.percentual_presenca ?? 0)));
-              const ausente = !Boolean(aluno.presente);
+              const ausente = !aluno.presente;
               const chave = aluno.id_pessoa || idx;
               return (
                 <tr key={chave} className="align-top transition-colors hover:bg-slate-50/70">
@@ -68,7 +68,7 @@ function TabelaAlunos({ alunos, onTogglePresenca, onAtualizarJustificativa, visu
       <div className="space-y-3 p-3 md:hidden">
         {alunos.map((aluno, idx) => {
           const pct = Math.max(0, Math.min(100, Number(aluno.percentual_presenca ?? 0)));
-          const ausente = !Boolean(aluno.presente);
+          const ausente = !aluno.presente;
           const chave = aluno.id_pessoa || idx;
           return <article key={chave} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-start gap-3">

@@ -3,6 +3,13 @@ import BookOpen from "lucide-react/icons/book-open";
 import X from "lucide-react/icons/x";
 import { useToast } from "../../feedback/ToastProvider";
 
+const VALORES_INICIAIS = {
+  nome_turma: "",
+  data_inicio: "",
+  data_encerramento: "",
+  status_turma: "Não Iniciada",
+};
+
 export default function ModalTurma({
   isOpen,
   onClose,
@@ -11,14 +18,8 @@ export default function ModalTurma({
   valoresPadrao,
 }) {
   const toast = useToast();
-  const valoresIniciais = {
-    nome_turma: "",
-    data_inicio: "",
-    data_encerramento: "",
-    status_turma: "Não Iniciada",
-  };
 
-  const [formData, setFormData] = useState(valoresIniciais);
+  const [formData, setFormData] = useState(VALORES_INICIAIS);
   useEffect(() => {
     if (!isOpen) return;
     setFormData(
@@ -38,7 +39,7 @@ export default function ModalTurma({
                 "",
             ).slice(0, 10),
           }
-        : valoresIniciais,
+        : VALORES_INICIAIS,
     );
   }, [isOpen, valoresPadrao]);
 
@@ -89,11 +90,11 @@ export default function ModalTurma({
     const payload = normalizarPayload();
     await onSalvar(payload);
 
-    setFormData(valoresPadrao || valoresIniciais);
+    setFormData(valoresPadrao || VALORES_INICIAIS);
   };
 
   const handleClose = () => {
-    setFormData(valoresPadrao || valoresIniciais);
+    setFormData(valoresPadrao || VALORES_INICIAIS);
     onClose();
   };
 

@@ -178,7 +178,7 @@ export default function FormularioEvento() {
       setLoading(false);
     };
     load();
-  }, [editing, id]);
+  }, [editing, id, toast]);
 
   const handleChange = ({ target }) =>
     setFormData((current) => ({

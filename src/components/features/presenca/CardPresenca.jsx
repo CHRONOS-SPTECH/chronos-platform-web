@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import TabelaAlunos from "./TabelaAlunos";
 import ModalConfirmacao from "./ModalConfirmacao";
 import { useToast } from "../../feedback/ToastProvider";
 import BookOpen from "lucide-react/icons/book-open";
-import aulaService from "../../../services/aulaService";
 
 function CardPresenca({
   alunos,

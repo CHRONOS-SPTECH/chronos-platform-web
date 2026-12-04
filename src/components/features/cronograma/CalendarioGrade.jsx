@@ -125,7 +125,7 @@ export default function CalendarioGrade({ datasDaSemana, obterAulasPorDataHora, 
                     {itens.map((item) => (
                       <div key={item.aula.id_aula} className="group relative">
                         <CartaoAula item={item} aoSelecionar={aoSelecionar} aoIniciarArraste={() => setAlvoArraste(null)} />
-                        {!Boolean(item.chamadaFeita ?? item.aula.chamadaFeita) && (
+                        {!(item.chamadaFeita ?? item.aula.chamadaFeita) && (
                           <button type="button" onClick={() => aoDesalocar(item)} className="absolute right-1 top-1 hidden rounded-lg bg-white/95 px-1.5 py-1 text-[9px] font-bold text-rose-600 shadow-sm group-hover:block">Desalocar</button>
                         )}
                       </div>
