@@ -43,13 +43,22 @@ function LoginForm({ onForgotPassword, onStatusChange }) {
       navigate("/perfis", { replace: true });
     } catch (err) {
       const status = err.response?.status;
-      const errorMsg = !err.response
+      const mensagemApi = err.response?.data?.message;
+      const errorMsg = mensagemApi || (!err.response
         ? "Não foi possível conectar ao serviço. Verifique sua conexão e tente novamente."
         : status === 401
           ? "E-mail ou senha incorretos."
+          : status === 403
+            ? "Seu usuário não tem permissão para acessar."
+            : status === 400
+              ? "Dados inválidos. Verifique as informações e tente novamente."
+              : status === 404
+                ? "Rota ou recurso não encontrado."
+                : status === 409
+                  ? "Já existe um cadastro com esses dados ou ocorreu um conflito."
           : status >= 500
             ? "Serviço temporariamente indisponível. Tente novamente."
-            : "Não foi possível realizar o acesso. Verifique os dados e tente novamente.";
+            : "Não foi possível realizar o acesso. Verifique os dados e tente novamente.");
 
       onStatusChange({
         type: "error",

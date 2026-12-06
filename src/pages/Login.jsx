@@ -89,12 +89,6 @@ function Login() {
             <span className="text-[10px] text-slate-400 uppercase font-black tracking-widest">
               © 2026 Nova Acrópole
             </span>
-            <div className="flex items-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-green-500"></div>
-              <span className="text-[10px] text-slate-400 uppercase font-black tracking-widest">
-                Status: Online
-              </span>
-            </div>
           </footer>
         </div>
       </div>

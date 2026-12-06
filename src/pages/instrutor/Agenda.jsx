@@ -105,7 +105,7 @@ export default function AgendaInstrutorView() {
                 <ChevronLeft size={19} />
               </button>
               <div className="min-w-0 flex-1 text-center">
-                <p className="truncate text-sm font-bold capitalize text-slate-800">
+                <p className="truncate text-sm font-bold text-slate-800">
                   {mesAnoTexto || "Carregando..."}
                 </p>
                 <p className="mt-0.5 truncate text-[11px] text-slate-500">

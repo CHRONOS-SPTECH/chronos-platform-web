@@ -43,10 +43,17 @@ export function obterTextoSemanaDoMes(datasDaSemana) {
   if (!datasDaSemana?.length) return { semanaTexto: "", mesAnoTexto: "" };
   const inicio = datasDaSemana[0];
   const fim = datasDaSemana[datasDaSemana.length - 1];
+  const hoje = new Date();
+  const diaAtualNaSemana = datasDaSemana.find((dia) =>
+    dia.getFullYear() === hoje.getFullYear() &&
+    dia.getMonth() === hoje.getMonth() &&
+    dia.getDate() === hoje.getDate()
+  );
+  const referencia = diaAtualNaSemana || inicio;
   const formatador = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
   return {
     semanaTexto: `${inicio.toLocaleDateString("pt-BR")} – ${fim.toLocaleDateString("pt-BR")}`,
-    mesAnoTexto: formatador.format(inicio),
+    mesAnoTexto: formatador.format(referencia),
   };
 }
 

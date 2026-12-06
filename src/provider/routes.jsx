@@ -99,11 +99,11 @@ export const routes = createBrowserRouter([
   },
   {
     path: "/usuarios",
-    element: <PrivateRoute element={<LazyRoutePage component={GestaoUsuarios} />} />,
+    element: <PrivateRoute allowedProfiles={["Administrador"]} element={<LazyRoutePage component={GestaoUsuarios} />} />,
   },
   {
     path: "/perfis-acessos",
-    element: <PrivateRoute element={<LazyRoutePage component={PerfisAcessos} />} />,
+    element: <PrivateRoute allowedProfiles={["Administrador"]} element={<LazyRoutePage component={PerfisAcessos} />} />,
   },
   {
     path: "/dashboard-academica",

@@ -86,6 +86,13 @@ export default function ModalAluno({
     cepService.buscarEnderecoPorCep(cep).then((resultado) => {
       if (cancelada) return;
       if (resultado.erro) {
+        setFormulario((atual) => ({
+          ...atual,
+          logradouro: "",
+          bairro: "",
+          cidade: "",
+          uf: "",
+        }));
         toast.error("CEP não encontrado.");
         return;
       }
@@ -101,7 +108,10 @@ export default function ModalAluno({
     }).finally(() => {
       if (!cancelada) setBuscandoCep(false);
     });
-    return () => { cancelada = true; };
+    return () => {
+      cancelada = true;
+      setBuscandoCep(false);
+    };
   }, [formulario.cep, toast]);
 
   if (!isOpen) return null;

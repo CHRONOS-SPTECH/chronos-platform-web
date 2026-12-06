@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Search from "lucide-react/icons/search";
 import Layers from "lucide-react/icons/layers";
 import Trash2 from "lucide-react/icons/trash-2";
+import Plus from "lucide-react/icons/plus";
 
 import Sidebar from "../../components/layout/Sidebar";
 import Header from "../../components/layout/Header";
@@ -25,6 +26,7 @@ export default function GestaoAulasView() {
     aoSelecionarArquivo,
     limparArquivoSelecionado,
     processarEnvioExcel,
+    cadastrarTema,
     fecharModalImportacao,
     relatorioImportacao,
     carregandoImportacao,
@@ -45,6 +47,8 @@ export default function GestaoAulasView() {
   const [modalAberto, setModalAberto] = useState(false);
   const [aulaSelecionada, setAulaSelecionada] = useState(null);
   const [modoEdicao, setModoEdicao] = useState(false);
+  const [formTemaAberto, setFormTemaAberto] = useState(false);
+  const [novoTema, setNovoTema] = useState("");
 
   const abrirModalImportacao = () => setModalAberto(true);
 
@@ -69,15 +73,50 @@ export default function GestaoAulasView() {
               </h2>
             </div>
 
-            <button
-              onClick={abrirModalImportacao}
-              className="px-5 py-2.5 bg-[#1E7A3C] hover:bg-[#165a2d] text-white text-xs font-bold rounded-2xl shadow-sm transition-colors flex items-center gap-2 border-0 cursor-pointer"
-            >
-              <span className="uppercase tracking-wider text-[11px]">
-                Importar Carga de Aulas
-              </span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setFormTemaAberto((aberto) => !aberto)}
+                className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-2xl shadow-sm transition-colors flex items-center gap-2 border border-slate-200 cursor-pointer"
+              >
+                <Plus size={15} />
+                <span className="uppercase tracking-wider text-[11px]">Novo tema</span>
+              </button>
+              <button
+                onClick={abrirModalImportacao}
+                className="px-5 py-2.5 bg-[#1E7A3C] hover:bg-[#165a2d] text-white text-xs font-bold rounded-2xl shadow-sm transition-colors flex items-center gap-2 border-0 cursor-pointer"
+              >
+                <span className="uppercase tracking-wider text-[11px]">Importar Carga de Aulas</span>
+              </button>
+            </div>
           </div>
+
+          {formTemaAberto && (
+            <form
+              className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-emerald-100 bg-emerald-50/60 p-4"
+              onSubmit={async (evento) => {
+                evento.preventDefault();
+                if (await cadastrarTema(novoTema)) {
+                  setNovoTema("");
+                  setFormTemaAberto(false);
+                }
+              }}
+            >
+              <label className="flex min-w-64 flex-1 flex-col gap-1.5 text-xs font-bold text-slate-600">
+                Nome do tema
+                <input
+                  autoFocus
+                  maxLength={160}
+                  value={novoTema}
+                  onChange={(evento) => setNovoTema(evento.target.value)}
+                  placeholder="Ex.: Introdução à Filosofia"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium outline-none focus:border-emerald-500"
+                />
+              </label>
+              <button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-800">Cadastrar tema</button>
+              <button type="button" onClick={() => setFormTemaAberto(false)} className="rounded-lg px-3 py-2.5 text-xs font-semibold text-slate-500 hover:bg-white">Cancelar</button>
+            </form>
+          )}
 
           {/* Filtros */}
           <div className="flex items-center justify-between mb-4 bg-white p-4 border border-slate-100 rounded-xl shrink-0">
