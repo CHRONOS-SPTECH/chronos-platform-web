@@ -76,7 +76,12 @@ const aulaService = {
     return response.data;
   },
   atualizarAula: async (id, dados) => {
-    const response = await api.patch(`/aulas/${id}`, dados);
+    const payload = { ...dados };
+    if (payload.data_aula) payload.data_aula = String(payload.data_aula).split("T")[0];
+    for (const campo of ["hora_inicio", "hora_fim"]) {
+      if (payload[campo]) payload[campo] = String(payload[campo]).slice(0, 5);
+    }
+    const response = await api.put(`/aulas/${id}`, payload);
     return response.data;
   },
   importar: async (formData) => {

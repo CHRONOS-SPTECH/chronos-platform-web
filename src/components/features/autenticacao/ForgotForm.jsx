@@ -2,7 +2,7 @@ import { useState } from "react";
 import Input from "../../ui/Input";
 import Button from "../../ui/Button";
 
-function ForgotForm({ onBack }) {
+function ForgotForm({ onBack, onStatusChange }) {
   const [email, setEmail] = useState("");
 
   return (
@@ -21,6 +21,10 @@ function ForgotForm({ onBack }) {
       </div>
 
       <Button
+        onClick={() => onStatusChange?.({
+          type: "error",
+          message: "A recuperação de senha ainda não está disponível. Entre em contato com a secretaria.",
+        })}
         text="Enviar Link"
         className="w-full bg-[#1E7A3C] hover:bg-[#165a2d] text-white font-bold py-4 rounded-xl shadow-sm transition-all"
       />

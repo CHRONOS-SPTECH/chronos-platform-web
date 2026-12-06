@@ -39,7 +39,7 @@ export default function useGestaoAulas() {
             ? aulaService.listarAulasDaTurma(idTurmaSelecionada, { page: pagina, size: tamanhoPagina })
             : aulaService.listarAulasDetalhadas({ page: pagina, size: tamanhoPagina }),
           turmaService.listarTurmas(),
-          pessoaService.listarPessoas(),
+          pessoaService.listarInstrutores(),
           temaService.listarTemas(),
         ]);
 
@@ -47,9 +47,7 @@ export default function useGestaoAulas() {
       setAulas(registros);
       setPaginacao({ totalElements: aulasDetalhadas?.totalElements ?? registros.length, totalPages: aulasDetalhadas?.totalPages ?? 1, number: aulasDetalhadas?.number ?? pagina, last: aulasDetalhadas?.last ?? true, size: aulasDetalhadas?.size ?? tamanhoPagina });
       setTurmas(turmasDisponiveis || []);
-      setProfessores(
-        (pessoas || []).filter((pessoa) => pessoa.tipo_vinculo_id === 4),
-      );
+      setProfessores(Array.isArray(pessoas) ? pessoas : []);
       setTemas(temasDisponiveis || []);
     } catch (erro) {
       console.error("Erro ao carregar dados da gestão de aulas:", erro);
@@ -104,6 +102,23 @@ export default function useGestaoAulas() {
       setCarregandoImportacao(false);
     }
   }, [arquivoSelecionado, carregarDados, toast]);
+
+  const cadastrarTema = useCallback(async (titulo) => {
+    const nome = String(titulo || "").trim();
+    if (!nome) {
+      toast.error("Informe o nome do tema.");
+      return false;
+    }
+    try {
+      await temaService.criarTema(nome);
+      await carregarDados();
+      toast.success("Tema cadastrado com sucesso.");
+      return true;
+    } catch (erro) {
+      toast.error(erro.response?.data?.message || "Não foi possível cadastrar o tema.");
+      return false;
+    }
+  }, [carregarDados, toast]);
 
   const fecharModalImportacao = useCallback(() => {
     setRelatorioImportacao(null);
@@ -206,6 +221,7 @@ export default function useGestaoAulas() {
     aoSelecionarArquivo,
     limparArquivoSelecionado,
     processarEnvioExcel,
+    cadastrarTema,
     fecharModalImportacao,
     relatorioImportacao,
     carregandoImportacao,

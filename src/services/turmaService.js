@@ -8,13 +8,6 @@ const STATUS_LABELS_VALIDOS = [
   "Inativa",
 ];
 
-const STATUS_LABEL_TO_ENUM = {
-  "Não Iniciada": "NAO_INICIADA",
-  "Em Andamento": "EM_ANDAMENTO",
-  Concluída: "CONCLUIDA",
-  Inativa: "INATIVA",
-};
-
 // Mapa inverso: enum backend para label
 const STATUS_ENUM_TO_LABEL = {
   NAO_INICIADA: "Não Iniciada",
@@ -75,9 +68,7 @@ const dataToApi = (turma) => ({
     turma.data_encerramento ?? turma.dataEncerramento,
   ),
   status_turma:
-    STATUS_LABEL_TO_ENUM[
-      normalizarStatusParaLabel(turma.status_turma ?? turma.statusTurma)
-    ],
+    normalizarStatusParaLabel(turma.status_turma ?? turma.statusTurma),
 });
 
 // get

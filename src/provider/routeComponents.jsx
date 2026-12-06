@@ -33,11 +33,18 @@ export function LazyRoutePage({ component: Component }) {
   );
 }
 
-export function PrivateRoute({ element }) {
+export function PrivateRoute({ element, allowedProfiles }) {
   const token = sessionService.getToken();
-  return token ? (
-    element
-  ) : (
-    <Navigate to="/login" replace state={{ unauthorized: true }} />
-  );
+  if (!token) return <Navigate to="/login" replace state={{ unauthorized: true }} />;
+  if (allowedProfiles?.length) {
+    const session = sessionService.getSession();
+    const normalize = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const activeProfile = sessionService.getSelectedProfile();
+    const availableProfiles = (session?.perfis || []).map((profile) => profile.nome_perfil);
+    const authorized = [...availableProfiles, activeProfile].some((profile) =>
+      allowedProfiles.some((allowed) => normalize(profile) === normalize(allowed)),
+    );
+    if (!authorized) return <Navigate to="/perfis" replace />;
+  }
+  return element;
 }
