@@ -34,8 +34,16 @@ export const calcularProgresso = (dataInicio, dataFim, statusLabel) => {
 
   if (!dataInicio || !dataFim) return 0;
 
-  const inicio = new Date(dataInicio);
-  const fim = new Date(dataFim);
+  const parseDataCalendario = (valor) => {
+    if (valor instanceof Date) return new Date(valor);
+    const dataIso =
+      typeof valor === "string" && valor.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return dataIso
+      ? new Date(Number(dataIso[1]), Number(dataIso[2]) - 1, Number(dataIso[3]))
+      : new Date(valor);
+  };
+  const inicio = parseDataCalendario(dataInicio);
+  const fim = parseDataCalendario(dataFim);
   const hoje = new Date();
 
   if (Number.isNaN(inicio.getTime()) || Number.isNaN(fim.getTime())) return 0;

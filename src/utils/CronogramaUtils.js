@@ -58,15 +58,50 @@ export function obterTextoSemanaDoMes(datasDaSemana) {
 }
 
 export function verificarConflitoProfessor(listaDeAulas, idInstrutor, data, hora, idAulaAtual) {
-  const horaAlvo = Number(hora.substring(0, 2));
+  const inicioAlvo = converterHoraParaMinutos(hora);
+  if (inicioAlvo === null) return false;
+
   return listaDeAulas.some(({ aula }) => {
-    if (!aula?.data_aula || !aula?.hora_inicio) return false;
-    const horaAula = Number(aula.hora_inicio.substring(0, 2));
+    if (!aula?.data_aula || !aula?.hora_inicio || !aula?.hora_fim) return false;
+    const inicioAula = converterHoraParaMinutos(aula.hora_inicio);
+    const fimAula = converterHoraParaMinutos(aula.hora_fim);
+    if (inicioAula === null || fimAula === null) return false;
+
     return aula.data_aula.split("T")[0] === data &&
-      horaAula === horaAlvo &&
+      intervalosSobrepoem(inicioAlvo, inicioAlvo + 120, inicioAula, fimAula) &&
       Number(aula.id_instrutor) === Number(idInstrutor) &&
       Number(aula.id_aula) !== Number(idAulaAtual);
   });
+}
+
+export function verificarConflitoTurma(listaDeAulas, idTurma, data, hora, idAulaAtual) {
+  const inicioAlvo = converterHoraParaMinutos(hora);
+  if (inicioAlvo === null) return [];
+
+  return listaDeAulas.filter(({ aula }) => {
+    if (!aula?.data_aula || !aula?.hora_inicio || !aula?.hora_fim) return false;
+    const inicioAula = converterHoraParaMinutos(aula.hora_inicio);
+    const fimAula = converterHoraParaMinutos(aula.hora_fim);
+    if (inicioAula === null || fimAula === null) return false;
+
+    return aula.data_aula.split("T")[0] === data &&
+      intervalosSobrepoem(inicioAlvo, inicioAlvo + 120, inicioAula, fimAula) &&
+      Number(aula.id_turma) === Number(idTurma) &&
+      Number(aula.id_aula) !== Number(idAulaAtual);
+  });
+}
+
+function converterHoraParaMinutos(valor) {
+  const correspondencia = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(valor));
+  if (!correspondencia) return null;
+  const horas = Number(correspondencia[1]);
+  const minutos = Number(correspondencia[2]);
+  if (horas > 23 || minutos > 59) return null;
+  return horas * 60 + minutos;
+}
+
+function intervalosSobrepoem(inicioA, fimA, inicioB, fimB) {
+  return inicioA < fimB && fimA > inicioB;
 }
 
 export function obterSemanaAtualDoAno() {

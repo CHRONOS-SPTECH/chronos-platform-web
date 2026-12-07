@@ -4,24 +4,33 @@ import pessoaService from "../services/pessoaService";
 import matriculaTurmaService from "../services/matriculaTurmaService";
 import { PAGE_SIZE } from "../config/pagination";
 
-export default function useAlunos({ publicoExterno = false } = {}) {
+export default function useAlunos({ publicoExterno = false, termoBusca = "" } = {}) {
   const [alunos, setAlunos] = useState([]);
   const [pagina, setPagina] = useState(0);
   const [tamanhoPagina, setTamanhoPagina] = useState(PAGE_SIZE);
-  const [paginacao, setPaginacao] = useState({ totalElements: 0, totalPages: 0, number: 0, last: true });
+  const [paginacao, setPaginacao] = useState({ totalElements: 0, totalPages: 0, number: 0, size: PAGE_SIZE, last: true });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [salvando, setSalvando] = useState(false);
   const pessoaPendenteMatricula = useRef(null);
+  const requisicaoAtual = useRef(0);
+  const [buscaAplicada, setBuscaAplicada] = useState("");
+
+  useEffect(() => {
+    setPagina(0);
+    const temporizador = setTimeout(() => setBuscaAplicada(termoBusca.trim()), 300);
+    return () => clearTimeout(temporizador);
+  }, [termoBusca]);
 
   const carregarAlunos = useCallback(async () => {
+    const idRequisicao = ++requisicaoAtual.current;
     try {
       setLoading(true);
       setError("");
 
       const dados = publicoExterno
         ? await alunoService.listarPessoasExternas({ page: pagina, size: tamanhoPagina })
-        : await alunoService.listarAlunos({ page: pagina, size: tamanhoPagina });
+        : await alunoService.listarAlunos({ page: pagina, size: tamanhoPagina, busca: buscaAplicada });
       const registros = Array.isArray(dados?.content) ? dados.content : Array.isArray(dados) ? dados : [];
       const conteudo = publicoExterno ? registros : await Promise.all(registros.map(async (pessoa) => {
         if (typeof pessoa.possui_biometria === "boolean") return pessoa;
@@ -32,22 +41,25 @@ export default function useAlunos({ publicoExterno = false } = {}) {
           return { ...pessoa, possui_biometria: null };
         }
       }));
+      if (idRequisicao !== requisicaoAtual.current) return;
       setAlunos(conteudo);
       setPaginacao({
         totalElements: dados?.totalElements ?? conteudo.length,
         totalPages: dados?.totalPages ?? 1,
         number: dados?.number ?? pagina,
+        size: dados?.size ?? tamanhoPagina,
         last: dados?.last ?? true,
       });
     } catch (err) {
+      if (idRequisicao !== requisicaoAtual.current) return;
       console.error("Erro ao carregar alunos (hook):", err);
       setError(
         err?.response?.data?.message || "Não foi possível carregar os alunos.",
       );
     } finally {
-      setLoading(false);
+      if (idRequisicao === requisicaoAtual.current) setLoading(false);
     }
-  }, [pagina, tamanhoPagina, publicoExterno]);
+  }, [pagina, tamanhoPagina, publicoExterno, buscaAplicada]);
 
   useEffect(() => {
     carregarAlunos();

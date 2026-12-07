@@ -13,9 +13,9 @@ const blobParaBase64 = (blob) => {
 };
 
 const alunoService = {
-  listarAlunos: async ({ page = 0, size = PAGE_SIZE, sort = "nome,asc" } = {}) => {
+  listarAlunos: async ({ page = 0, size = PAGE_SIZE, sort = "nome,asc", busca = "" } = {}) => {
     const response = await api.get("/alunos", {
-      params: { page, size, sort },
+      params: { page, size, sort, ...(busca.trim() ? { busca: busca.trim() } : {}) },
     });
     return response.data;
   },

@@ -32,6 +32,10 @@ const getValue = (data, ...keys) =>
   keys
     .map((key) => data?.[key])
     .find((value) => value !== undefined && value !== null) ?? "";
+const getDefinedValue = (data, ...keys) =>
+  keys
+    .map((key) => data?.[key])
+    .find((value) => value !== undefined && value !== null);
 const toList = (response, ...keys) => {
   if (Array.isArray(response)) return response;
   for (const key of ["content", "data", ...keys]) {
@@ -78,11 +82,11 @@ function toFormData(evento) {
       getValue(evento, "hora_fim_evento", "horaFimEvento"),
     ).slice(0, 5),
     descricao:
-      getValue(draft, "descricao") ||
-      getValue(evento, "descricao", "description"),
+      getDefinedValue(evento, "descricao", "description") ??
+      getValue(draft, "descricao"),
     local:
-      getValue(draft, "local") ||
-      getValue(evento, "local", "local_evento", "localEvento"),
+      getDefinedValue(evento, "local", "local_evento", "localEvento") ??
+      getValue(draft, "local"),
     id_turmas: turmas
       .map((turma) =>
         typeof turma === "object" && turma !== null
@@ -95,9 +99,8 @@ function toFormData(evento) {
       getValue(evento, "incluir_publico_externo", "incluirPublicoExterno") ===
       true,
     status:
-      getValue(draft, "status") ||
-      getValue(evento, "status", "status_evento", "statusEvento") ||
-      "PENDENTE",
+      getDefinedValue(evento, "status", "status_evento", "statusEvento") ??
+      (getValue(draft, "status") || "PENDENTE"),
   };
 }
 
@@ -263,12 +266,10 @@ export default function FormularioEvento() {
           ? "Evento atualizado com sucesso."
           : "Evento criado com sucesso.",
       );
-      navigate(
-        editing
-          ? "/eventos"
-          : "/eventos",
-        { replace: true, state: { evento: saved } },
-      );
+      navigate(editing ? "/eventos" : "/eventos", {
+        replace: true,
+        state: { evento: saved },
+      });
     } catch (requestError) {
       toast.error(
         getErrorMessage(requestError, "Não foi possível salvar o evento."),
