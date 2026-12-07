@@ -11,6 +11,7 @@ import eventoService from "../../services/EventoService";
 import sessionService from "../../services/sessionService";
 import { LoadingState } from "../../components/ui/DataState";
 import { CapturaBiometrica } from "../../components/features/biometria/CapturaBiometrica";
+import { getApiErrorMessage } from "../../utils/errorMessage";
 
 const getOwnerId = () => {
   const usuario = sessionService.getSession()?.usuario;
@@ -38,12 +39,6 @@ const writeQueue = (id, ownerId, queue) => {
   const key = queueKey(id, ownerId);
   if (key) localStorage.setItem(key, JSON.stringify(queue));
 };
-const errorText = (error) =>
-  error?.response?.data?.message ||
-  error?.response?.data?.erro ||
-  error?.message ||
-  "Falha ao salvar.";
-
 export default function ChamadaEvento() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -72,7 +67,7 @@ export default function ChamadaEvento() {
       setErro("");
     } catch (error) {
       if (String(eventoAtual.current) === String(idCarregado))
-        setErro(errorText(error));
+        setErro(getApiErrorMessage(error, "Falha ao salvar."));
     } finally {
       if (String(eventoAtual.current) === String(idCarregado))
         setCarregando(false);
@@ -133,7 +128,7 @@ export default function ChamadaEvento() {
             key,
             itens.some((salvo) => String(salvo.id_pessoa) === key) &&
             JSON.stringify(item) === JSON.stringify(alteracoes[key])
-              ? { ...item, status: "erro", erro: errorText(error) }
+              ? { ...item, status: "erro", erro: getApiErrorMessage(error, "Falha ao salvar.") }
               : item,
           ]),
         );
@@ -287,7 +282,7 @@ export default function ChamadaEvento() {
       }
     } catch (error) {
       if (String(eventoAtual.current) === String(id))
-        setErroBiometria(errorText(error));
+        setErroBiometria(getApiErrorMessage(error, "Falha ao salvar."));
     } finally {
       if (String(eventoAtual.current) === String(id))
         setEnviandoBiometria(false);
