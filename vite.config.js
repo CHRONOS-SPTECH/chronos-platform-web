@@ -41,6 +41,10 @@ export default defineConfig(({ mode }) => {
       ? `${segments[nodeModulesIndex + 1]}/${segments[nodeModulesIndex + 2]}`
       : segments[nodeModulesIndex + 1];
 
+    if (packageName === "@tensorflow/tfjs-core") {
+      return "tensorflow-core-vendor";
+    }
+
     if (["react", "react-dom", "scheduler"].includes(packageName)) {
       return "react-vendor";
     }

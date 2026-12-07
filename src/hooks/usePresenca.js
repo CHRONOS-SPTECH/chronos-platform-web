@@ -4,6 +4,7 @@ import turmaService from "../services/turmaService";
 import aulaService from "../services/aulaService";
 import alunoService from "../services/alunoService";
 import { PAGE_SIZE } from "../config/pagination";
+import { mapAlunosComPresenca } from "../utils/presencaUtils";
 
 export default function usePresenca({ idTurma, idAula }) {
   const [usuario, setUsuario] = useState(null);
@@ -16,22 +17,6 @@ export default function usePresenca({ idTurma, idAula }) {
   const alteracoesPresencaRef = useRef({});
   const [carregando, setCarregando] = useState(true);
   const [error, setError] = useState("");
-
-  const mapearAlunosComPresenca = useCallback((listaAlunos, presencas) => {
-    return (listaAlunos || []).map((aluno) => {
-      const registroPresenca = (presencas || []).find(
-        (presenca) => Number(presenca.id_pessoa) === Number(aluno.id_pessoa),
-      );
-
-      return {
-        ...aluno,
-        presente: Boolean(registroPresenca?.compareceu),
-        compareceu: Boolean(registroPresenca?.compareceu),
-        justificativa: registroPresenca?.justificativa ?? "",
-        percentual_presenca: aluno.percentual_presenca ?? 0,
-      };
-    });
-  }, []);
 
   useEffect(() => {
     const carregarDados = async () => {
@@ -54,7 +39,7 @@ export default function usePresenca({ idTurma, idAula }) {
         setAula(aulaCarregada);
         setPresencasAula(presencasDaAula || []);
         const listaAlunos = Array.isArray(alunosDaTurma?.content) ? alunosDaTurma.content : Array.isArray(alunosDaTurma) ? alunosDaTurma : [];
-        setAlunos(mapearAlunosComPresenca(listaAlunos, presencasDaAula).map((aluno) => (
+        setAlunos(mapAlunosComPresenca(listaAlunos, presencasDaAula).map((aluno) => (
           Object.hasOwn(alteracoesPresencaRef.current, aluno.id_pessoa)
             ? { ...aluno, presente: alteracoesPresencaRef.current[aluno.id_pessoa].compareceu, compareceu: alteracoesPresencaRef.current[aluno.id_pessoa].compareceu, justificativa: alteracoesPresencaRef.current[aluno.id_pessoa].justificativa }
             : aluno
@@ -71,7 +56,7 @@ export default function usePresenca({ idTurma, idAula }) {
     if (idTurma && idAula) {
       carregarDados();
     }
-  }, [idTurma, idAula, mapearAlunosComPresenca, pagina]);
+  }, [idTurma, idAula, pagina]);
 
   const alternarPresenca = useCallback((indiceAluno) => {
     const alunoAtual = alunos[indiceAluno];
@@ -115,7 +100,7 @@ export default function usePresenca({ idTurma, idAula }) {
       else ultimaPagina = true;
     }
 
-    const alunosComPresenca = mapearAlunosComPresenca(todosAlunos, presencasAula);
+    const alunosComPresenca = mapAlunosComPresenca(todosAlunos, presencasAula);
     const dadosChamada = {
       id_aula: Number(idAulaInterna),
       alunos: alunosComPresenca.map((aluno) => {
@@ -129,7 +114,7 @@ export default function usePresenca({ idTurma, idAula }) {
     };
 
     await aulaService.salvarChamadaEmLote(dadosChamada);
-  }, [aula, idTurma, presencasAula, paginacao.size, mapearAlunosComPresenca]);
+  }, [aula, idTurma, presencasAula, paginacao.size]);
 
   return {
     usuario,

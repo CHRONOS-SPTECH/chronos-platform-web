@@ -1,13 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useFaceApi } from "./useFaceApi";
-
-// Parâmetros de alinhamento do rosto no vídeo
-const ALVO_MASCARA = {
-  centroX: 0.5,
-  centroY: 0.45,
-  proporcaoMinimaLargura: 0.18,
-  proporcaoMaximaLargura: 0.55,
-};
+import { analyzeFaceAlignment, isFaceAligned } from "../utils/biometricUtils";
 
 export const useCapturaBiometrica = (aoCapturarFoto) => {
   const referenciaVideo = useRef(null);
@@ -110,28 +103,19 @@ export const useCapturaBiometrica = (aoCapturarFoto) => {
           const { box: caixaRosto } = deteccao.detection;
           const larguraVideo = video.videoWidth || 1;
           const alturaVideo = video.videoHeight || 1;
+          const alinhamento = analyzeFaceAlignment(
+            caixaRosto,
+            larguraVideo,
+            alturaVideo,
+          );
 
-          const centroRostoX =
-            (caixaRosto.x + caixaRosto.width / 2) / larguraVideo;
-          const centroRostoY =
-            (caixaRosto.y + caixaRosto.height / 2) / alturaVideo;
-          const proporcaoLarguraRosto = caixaRosto.width / larguraVideo;
-
-          const estaCentralizadoX =
-            Math.abs(centroRostoX - ALVO_MASCARA.centroX) < 0.16;
-          const estaCentralizadoY =
-            Math.abs(centroRostoY - ALVO_MASCARA.centroY) < 0.16;
-          const estaNaDistanciaIdeal =
-            proporcaoLarguraRosto >= ALVO_MASCARA.proporcaoMinimaLargura &&
-            proporcaoLarguraRosto <= ALVO_MASCARA.proporcaoMaximaLargura;
-
-          if (estaCentralizadoX && estaCentralizadoY && estaNaDistanciaIdeal) {
+          if (alinhamento.aligned) {
             setRostoAlinhado(true);
             setMensagemFeedback("Rosto alinhado! Pode tirar a foto.");
-          } else if (!estaNaDistanciaIdeal) {
+          } else if (alinhamento.distance !== "ideal") {
             setRostoAlinhado(false);
             setMensagemFeedback(
-              proporcaoLarguraRosto < ALVO_MASCARA.proporcaoMinimaLargura
+              alinhamento.distance === "near"
                 ? "Aproxime-se mais da câmera"
                 : "Afaste-se um pouco",
             );
@@ -187,19 +171,9 @@ export const useCapturaBiometrica = (aoCapturarFoto) => {
       return;
     }
 
-    const { box } = deteccaoFinal.detection;
     const larguraVideo = video.videoWidth || 1;
     const alturaVideo = video.videoHeight || 1;
-    const centroX = (box.x + box.width / 2) / larguraVideo;
-    const centroY = (box.y + box.height / 2) / alturaVideo;
-    const proporcaoLargura = box.width / larguraVideo;
-    const deteccaoAlinhada =
-      Math.abs(centroX - ALVO_MASCARA.centroX) < 0.16 &&
-      Math.abs(centroY - ALVO_MASCARA.centroY) < 0.16 &&
-      proporcaoLargura >= ALVO_MASCARA.proporcaoMinimaLargura &&
-      proporcaoLargura <= ALVO_MASCARA.proporcaoMaximaLargura;
-
-    if (!deteccaoAlinhada) {
+    if (!isFaceAligned(deteccaoFinal.detection.box, larguraVideo, alturaVideo)) {
       setRostoAlinhado(false);
       setMensagemFeedback("Centralize o rosto no círculo e tente novamente.");
       return;

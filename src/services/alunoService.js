@@ -1,6 +1,7 @@
 // alunoService.js
 import api from "./api";
 import { PAGE_SIZE } from "../config/pagination";
+import { buildAlunoSearchParams } from "../utils/alunoSearchParams";
 
 // Função auxiliar para converter Blob em Base64 nativamente no navegador
 const blobParaBase64 = (blob) => {
@@ -15,7 +16,7 @@ const blobParaBase64 = (blob) => {
 const alunoService = {
   listarAlunos: async ({ page = 0, size = PAGE_SIZE, sort = "nome,asc", busca = "" } = {}) => {
     const response = await api.get("/alunos", {
-      params: { page, size, sort, ...(busca.trim() ? { busca: busca.trim() } : {}) },
+      params: buildAlunoSearchParams({ page, size, sort, busca }),
     });
     return response.data;
   },
