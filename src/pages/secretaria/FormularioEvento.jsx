@@ -8,98 +8,16 @@ import Header from "../../components/layout/Header";
 import eventoService from "../../services/EventoService";
 import turmaService from "../../services/turmaService";
 import { useToast } from "../../components/feedback/ToastProvider";
+import { getApiErrorMessage } from "../../utils/errorMessage";
+import { saveEventoDraft } from "../../utils/eventoDraftStorage";
 import {
-  getEventoDraft,
-  saveEventoDraft,
-} from "../../utils/eventoDraftStorage";
-
-const INITIAL_FORM = {
-  titulo: "",
-  id_categoria: "",
-  id_secretaria: "",
-  data_evento: "",
-  hora_inicio_evento: "",
-  hora_fim_evento: "",
-  descricao: "",
-  local: "",
-  status: "PENDENTE",
-  id_turmas: [],
-  incluir_publico_externo: false,
-};
-const getErrorMessage = (error, fallback) =>
-  error?.response?.data?.message || error?.response?.data?.erro || fallback;
-const getValue = (data, ...keys) =>
-  keys
-    .map((key) => data?.[key])
-    .find((value) => value !== undefined && value !== null) ?? "";
-const toList = (response, ...keys) => {
-  if (Array.isArray(response)) return response;
-  for (const key of ["content", "data", ...keys]) {
-    const value = response?.[key];
-    if (Array.isArray(value)) return value;
-    if (value && typeof value === "object") {
-      const nested = toList(value, ...keys);
-      if (nested.length) return nested;
-    }
-  }
-  return [];
-};
-const isTurmaAtiva = (turma) => {
-  const status = String(turma?.status_turma ?? turma?.statusTurma ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase()
-    .replace(/[^A-Z]/g, "");
-  return ["NAOINICIADA", "EMANDAMENTO"].includes(status);
-};
-const listId = (item, primary, fallback) =>
-  item?.[primary] ?? item?.[fallback] ?? item?.id;
-const listName = (item, ...keys) =>
-  keys.map((key) => item?.[key]).find(Boolean) || "Sem nome";
-
-function toFormData(evento) {
-  const draft = getEventoDraft(
-    evento?.id_evento ?? evento?.idEvento ?? evento?.id,
-  );
-  const turmaIds = evento?.id_turmas ?? evento?.idTurmas;
-  const turmas = Array.isArray(turmaIds)
-    ? turmaIds
-    : toList(evento, "turmas", "turma_eventos", "turmaEventos");
-
-  return {
-    titulo: getValue(evento, "titulo"),
-    id_categoria: getValue(evento, "id_categoria", "idCategoria"),
-    id_secretaria: getValue(evento, "id_secretaria", "idSecretaria"),
-    data_evento: getValue(evento, "data_evento", "dataEvento"),
-    hora_inicio_evento: String(
-      getValue(evento, "hora_inicio_evento", "horaInicioEvento"),
-    ).slice(0, 5),
-    hora_fim_evento: String(
-      getValue(evento, "hora_fim_evento", "horaFimEvento"),
-    ).slice(0, 5),
-    descricao:
-      getValue(draft, "descricao") ||
-      getValue(evento, "descricao", "description"),
-    local:
-      getValue(draft, "local") ||
-      getValue(evento, "local", "local_evento", "localEvento"),
-    id_turmas: turmas
-      .map((turma) =>
-        typeof turma === "object" && turma !== null
-          ? listId(turma, "id_turma", "idTurma")
-          : turma,
-      )
-      .map(Number)
-      .filter(Number.isFinite),
-    incluir_publico_externo:
-      getValue(evento, "incluir_publico_externo", "incluirPublicoExterno") ===
-      true,
-    status:
-      getValue(draft, "status") ||
-      getValue(evento, "status", "status_evento", "statusEvento") ||
-      "PENDENTE",
-  };
-}
+  INITIAL_FORM,
+  getListId,
+  getListName,
+  isTurmaAtiva,
+  toFormData,
+  toList,
+} from "../../utils/eventoFormUtils";
 
 export default function FormularioEvento() {
   const navigate = useNavigate();
@@ -130,7 +48,7 @@ export default function FormularioEvento() {
         );
       } else {
         toast.error(
-          getErrorMessage(
+          getApiErrorMessage(
             categoriesResult.reason,
             "Não foi possível carregar as categorias.",
           ),
@@ -142,7 +60,7 @@ export default function FormularioEvento() {
         setSecretarias(toList(secretariasResponse, "secretarias"));
       } else {
         toast.error(
-          getErrorMessage(
+          getApiErrorMessage(
             secretariasResult.reason,
             "Não foi possível carregar as secretarias.",
           ),
@@ -155,7 +73,7 @@ export default function FormularioEvento() {
         setTurmas(turmasDisponiveis.filter(isTurmaAtiva));
       } else {
         toast.error(
-          getErrorMessage(
+          getApiErrorMessage(
             turmasResult.reason,
             "Não foi possível carregar as turmas.",
           ),
@@ -167,7 +85,7 @@ export default function FormularioEvento() {
           setFormData(toFormData(await eventoService.getEventoById(id)));
         } catch (requestError) {
           toast.error(
-            getErrorMessage(
+            getApiErrorMessage(
               requestError,
               "Não foi possível carregar o evento.",
             ),
@@ -263,15 +181,13 @@ export default function FormularioEvento() {
           ? "Evento atualizado com sucesso."
           : "Evento criado com sucesso.",
       );
-      navigate(
-        editing
-          ? "/eventos"
-          : "/eventos",
-        { replace: true, state: { evento: saved } },
-      );
+      navigate(editing ? "/eventos" : "/eventos", {
+        replace: true,
+        state: { evento: saved },
+      });
     } catch (requestError) {
       toast.error(
-        getErrorMessage(requestError, "Não foi possível salvar o evento."),
+        getApiErrorMessage(requestError, "Não foi possível salvar o evento."),
       );
     } finally {
       setSaving(false);
@@ -380,10 +296,10 @@ export default function FormularioEvento() {
                       <option value="">Selecione uma categoria</option>
                       {categorias.map((item) => (
                         <option
-                          key={listId(item, "id_categoria", "idCategoria")}
-                          value={listId(item, "id_categoria", "idCategoria")}
+                          key={getListId(item, "id_categoria", "idCategoria")}
+                          value={getListId(item, "id_categoria", "idCategoria")}
                         >
-                          {listName(
+                          {getListName(
                             item,
                             "nome",
                             "nome_categoria",
@@ -408,10 +324,14 @@ export default function FormularioEvento() {
                       <option value="">Selecione uma secretaria</option>
                       {secretarias.map((item) => (
                         <option
-                          key={listId(item, "id_secretaria", "idSecretaria")}
-                          value={listId(item, "id_secretaria", "idSecretaria")}
+                          key={getListId(item, "id_secretaria", "idSecretaria")}
+                          value={getListId(
+                            item,
+                            "id_secretaria",
+                            "idSecretaria",
+                          )}
                         >
-                          {listName(
+                          {getListName(
                             item,
                             "nome_secretaria",
                             "nomeSecretaria",

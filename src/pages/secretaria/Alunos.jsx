@@ -43,7 +43,7 @@ export default function Alunos() {
     salvarAluno,
     inativarPessoa,
     atualizarBiometria,
-  } = useAlunos({ publicoExterno });
+  } = useAlunos({ publicoExterno, termoBusca });
 
   const emailJaCadastrado = (email, idAlunoIgnorado = null) => {
     const emailNormalizado = String(email || "")
@@ -105,9 +105,9 @@ export default function Alunos() {
       raw: aluno,
       pessoa: aluno,
     })).filter(({ nome, email, telefone, cpf, vinculo }) =>
-      !termo || [nome, email, telefone, cpf, vinculo].some((valor) => String(valor).toLocaleLowerCase("pt-BR").includes(termo)),
+      !publicoExterno || !termo || [nome, email, telefone, cpf, vinculo].some((valor) => String(valor).toLocaleLowerCase("pt-BR").includes(termo)),
     );
-  }, [alunos, termoBusca]);
+  }, [alunos, publicoExterno, termoBusca]);
 
   const abrirEdicao = async (pessoa) => {
     try {
@@ -247,7 +247,7 @@ export default function Alunos() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 sm:max-w-xl">
                   <Search size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
-                  <input value={termoBusca} onChange={(event) => setTermoBusca(event.target.value)} placeholder={`Buscar ${publicoExterno ? "pessoa" : "aluno"} por nome, e-mail, CPF ou vínculo`} aria-label={`Buscar ${publicoExterno ? "pessoa" : "aluno"}`} className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400" />
+                  <input value={termoBusca} onChange={(event) => setTermoBusca(event.target.value)} placeholder={publicoExterno ? "Buscar pessoa por nome, e-mail, CPF ou vínculo" : "Buscar aluno por nome ou e-mail"} aria-label={`Buscar ${publicoExterno ? "pessoa" : "aluno"}`} className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400" />
                 </label>
                 <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   <span className="text-xs font-bold text-slate-500">Exibir na tabela:</span>
@@ -311,7 +311,7 @@ export default function Alunos() {
                   {publicoExterno ? (
                     <PublicoExternoTable pessoas={alunosUi} mensagemVazia={termoBusca ? "Nenhum resultado nesta página." : "Nenhuma pessoa de Público Externo cadastrada."} onDetalhes={abrirDetalhes} onEditar={abrirEdicao} onInativar={solicitarInativacao} />
                   ) : (
-                    <AlunosTable alunos={alunosUi} mensagemVazia={termoBusca ? "Nenhum resultado nesta página." : "Nenhum aluno nesta lista. Para aparecer aqui, a pessoa precisa estar ativa, ter vínculo elegível e possuir matrícula em uma turma."} onDetalhes={abrirDetalhes} onEditar={abrirEdicao} onBiometria={setPessoaParaBiometria} onInativar={solicitarInativacao} />
+                    <AlunosTable alunos={alunosUi} mensagemVazia={termoBusca ? "Nenhum aluno encontrado para esta busca." : "Nenhum aluno nesta lista. Para aparecer aqui, a pessoa precisa estar ativa e ter vínculo elegível."} onDetalhes={abrirDetalhes} onEditar={abrirEdicao} onBiometria={setPessoaParaBiometria} onInativar={solicitarInativacao} />
                   )}
                 </div>
               )}

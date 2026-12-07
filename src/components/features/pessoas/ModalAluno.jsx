@@ -9,31 +9,14 @@ import pessoaService from "../../../services/pessoaService";
 import turmaService from "../../../services/turmaService";
 import { useToast } from "../../feedback/ToastProvider";
 import ModalBiometriaAluno from "../biometria/ModalBiometriaAluno";
+import {
+  DADOS_INICIAIS_ALUNO,
+  normalizarCepInput,
+  normalizarCpfInput,
+  normalizarNomeVinculo,
+} from "../../../utils/alunoFormUtils";
 
 const TOTAL_ETAPAS = 3;
-
-const dadosIniciaisFormulario = {
-  nome: "",
-  email: "",
-  telefone: "",
-  genero: "",
-  cpf: "",
-  bolsista: false,
-  url_foto_perfil: "",
-  tipo_vinculo_id: "",
-  data_nascimento: "",
-  data_ingresso: "",
-  data_membro: "",
-  cep: "",
-  logradouro: "",
-  numero: "",
-  complemento: "",
-  bairro: "",
-  cidade: "",
-  uf: "",
-  foto_biometrica: null,
-  vetor_biometrico: null,
-};
 
 export default function ModalAluno({
   isOpen,
@@ -44,7 +27,7 @@ export default function ModalAluno({
   publicoExterno = false,
 }) {
   const toast = useToast();
-  const [formulario, setFormulario] = useState(dadosIniciaisFormulario);
+  const [formulario, setFormulario] = useState(DADOS_INICIAIS_ALUNO);
   const [etapaAtual, setEtapaAtual] = useState(1);
   const [modalBiometriaAberto, setModalBiometriaAberto] = useState(false);
   const [modoVisualizacaoFoto, setModoVisualizacaoFoto] = useState(false);
@@ -71,7 +54,7 @@ export default function ModalAluno({
 
   useEffect(() => {
     if (!isOpen) return;
-    setFormulario({ ...dadosIniciaisFormulario, ...(valoresPadrao || {}) });
+    setFormulario({ ...DADOS_INICIAIS_ALUNO, ...(valoresPadrao || {}) });
     setEtapaAtual(1);
     setIdTurma("");
     setModalBiometriaAberto(false);
@@ -123,8 +106,8 @@ export default function ModalAluno({
     const { name, value, type, checked } = evento.target;
     let valorTratado = value;
 
-    if (name === "cpf") valorTratado = value.replace(/\D/g, "").slice(0, 11);
-    if (name === "cep") valorTratado = value.replace(/\D/g, "").slice(0, 8);
+    if (name === "cpf") valorTratado = normalizarCpfInput(value);
+    if (name === "cep") valorTratado = normalizarCepInput(value);
 
     setFormulario((anterior) => ({
       ...anterior,
@@ -180,7 +163,7 @@ export default function ModalAluno({
     }
 
     const tipoSelecionado = tiposVinculo.find((tipo) => String(tipo.id_tipo_vinculo) === String(formulario.tipo_vinculo_id));
-    const nomeVinculo = String(tipoSelecionado?.nome_vinculo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const nomeVinculo = normalizarNomeVinculo(tipoSelecionado?.nome_vinculo);
     const vinculoPermitido = valoresPadrao || (publicoExterno
       ? nomeVinculo === "publico externo"
       : ["provacionista", "membro", "membro forca viva"].includes(nomeVinculo));

@@ -11,6 +11,7 @@ import {
   formatarDataLocal,
   obterTextoSemanaDoMes,
   verificarConflitoProfessor,
+  verificarConflitoTurma,
 } from "../utils/CronogramaUtils";
 
 const descreverAula = (item) =>
@@ -216,12 +217,12 @@ export default function useCronogramaAulas() {
         );
         return;
       }
-      const ocupantes = aulas.filter(
-        ({ aula }) =>
-          aula?.data_aula?.split("T")[0] === dataAlvo &&
-          Number(aula?.hora_inicio?.substring(0, 2)) === Number(hora) &&
-          Number(aula?.id_turma) === Number(item.aula.id_turma) &&
-          Number(aula?.id_aula) !== idAula,
+      const ocupantes = verificarConflitoTurma(
+        aulas,
+        item.aula.id_turma,
+        dataAlvo,
+        horaFormatada,
+        idAula,
       );
       if (
         ocupantes.some((registro) =>

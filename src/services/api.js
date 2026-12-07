@@ -1,6 +1,7 @@
 import axios from "axios";
 import sessionService from "./sessionService";
 import { API_BASE_URL } from "../config/app";
+import { getApiErrorMessage } from "../utils/errorMessage";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -9,19 +10,9 @@ const api = axios.create({
 
 let redirecionandoParaLogin = false;
 
-const extrairMensagemErro = (error) => {
-  return (
-    error?.response?.data?.message ||
-    error?.response?.data?.erro ||
-    error?.response?.data?.error ||
-    error?.message ||
-    ""
-  );
-};
-
 const ehTokenExpirado = (error) => {
   const status = error?.response?.status;
-  const mensagem = String(extrairMensagemErro(error)).toLowerCase();
+  const mensagem = String(getApiErrorMessage(error)).toLowerCase();
   const endpoint = error?.config?.url || "";
 
   if (endpoint.includes("/auth/login")) return false;

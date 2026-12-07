@@ -75,7 +75,7 @@ export const routes = createBrowserRouter([
   },
   {
     path: "/agenda",
-    element: <PrivateRoute element={<div>Tela de Agenda</div>} />,
+    element: <PrivateRoute element={<Navigate to="/minha-agenda" replace />} />,
   },
   {
     path: "/cronograma",
