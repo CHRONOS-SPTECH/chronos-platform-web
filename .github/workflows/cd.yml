@@ -1,0 +1,97 @@
+name: CD do Frontend
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: chronoskairoz/chronos-plataform-web
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  build-and-push:
+    name: Construir e publicar imagem
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login no Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login \
+            --username "$DOCKERHUB_USERNAME" \
+            --password-stdin
+
+      - name: Construir e publicar imagem
+        run: |
+          docker build \
+            --pull \
+            --tag "$IMAGE:$IMAGE_TAG" \
+            --tag "$IMAGE:latest" \
+            .
+          docker push "$IMAGE:$IMAGE_TAG"
+          docker push "$IMAGE:latest"
+
+  deploy-web01:
+    name: Atualizar Web01
+    needs: build-and-push
+    runs-on: [self-hosted, linux, x64, web01]
+
+    steps:
+      - name: Baixar e iniciar a imagem
+        run: |
+          sudo docker pull "$IMAGE:$IMAGE_TAG"
+          sudo docker rm -f chronos-web 2>/dev/null || true
+          sudo docker run -d \
+            --restart unless-stopped \
+            --name chronos-web \
+            -p 80:80 \
+            "$IMAGE:$IMAGE_TAG"
+
+      - name: Verificar Web01
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1/ >/dev/null; then
+              echo "Web01 está respondendo."
+              exit 0
+            fi
+            sleep 5
+          done
+
+          sudo docker logs --tail=100 chronos-web
+          exit 1
+
+  deploy-web02:
+    name: Atualizar Web02
+    needs: build-and-push
+    runs-on: [self-hosted, linux, x64, web02]
+
+    steps:
+      - name: Baixar e iniciar a imagem
+        run: |
+          sudo docker pull "$IMAGE:$IMAGE_TAG"
+          sudo docker rm -f chronos-web 2>/dev/null || true
+          sudo docker run -d \
+            --restart unless-stopped \
+            --name chronos-web \
+            -p 80:80 \
+            "$IMAGE:$IMAGE_TAG"
+
+      - name: Verificar Web02
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1/ >/dev/null; then
+              echo "Web02 está respondendo."
+              exit 0
+            fi
+            sleep 5
+          done
+
+          sudo docker logs --tail=100 chronos-web
+          exit 1
